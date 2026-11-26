@@ -1,0 +1,22 @@
+# =============================================================================
+#  VisionCart - Back-end : moteur de vision (CBIR)
+#  Installer :  pip install -r requirements-ml.txt
+#
+#  Ces dépendances sont volontairement séparées du coeur applicatif.
+#  Si elles sont absentes, l'application reste fonctionnelle en mode dégradé :
+#  l'extracteur « classical » (descripteurs couleur/texture) et l'index NumPy
+#  prennent automatiquement le relais (voir app/services/feature_extraction).
+# =============================================================================
+
+# --- Deep learning ---
+torch>=2.4
+torchvision>=0.19
+
+# --- CLIP (meilleur extracteur pour la similarité visuelle) ---
+open_clip_torch>=2.24
+
+# --- Index vectoriel ---
+faiss-cpu>=1.8
+
+# --- NLP / ML utilitaires ---
+scikit-learn>=1.5

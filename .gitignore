@@ -1,0 +1,55 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+.python-version
+
+# ---------- Tests / qualité ----------
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# ---------- Node / front-end ----------
+node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---------- Environnement / secrets ----------
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# ---------- Données lourdes ----------
+# Les images du catalogue et les index vectoriels sont reproductibles via les scripts.
+backend/data/media/
+backend/data/index/
+backend/var/
+*.db
+*.sqlite
+*.sqlite3
+
+# ---------- Modèles téléchargés ----------
+backend/var/models/
+
+# ---------- Éditeurs / OS ----------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

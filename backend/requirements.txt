@@ -1,0 +1,33 @@
+# =============================================================================
+#  VisionCart - Back-end : dépendances coeur
+#  Installer :  pip install -r requirements.txt
+#  Puis (vision) :  pip install -r requirements-ml.txt
+#  Puis (dev)    :  pip install -r requirements-dev.txt
+# =============================================================================
+
+# --- Framework web / API ---
+Flask>=3.1,<4
+Flask-SQLAlchemy>=3.1,<4
+Flask-Migrate>=4.0,<5
+Flask-Cors>=5.0,<7
+Werkzeug>=3.1
+
+# --- Persistance ---
+SQLAlchemy>=2.0,<3
+alembic>=1.13
+psycopg[binary]>=3.2 ; python_version >= "3.9"
+
+# --- Configuration / validation ---
+pydantic>=2.9,<3
+python-dotenv>=1.0
+
+# --- Traitement d'image (base, sans deep learning) ---
+Pillow>=11.0
+numpy>=2.0
+
+# --- Sécurité ---
+PyJWT>=2.9
+
+# --- Serveurs d'application ---
+waitress>=3.0 ; sys_platform == "win32"
+gunicorn>=23.0 ; sys_platform != "win32"

@@ -1,0 +1,293 @@
+{
+  "candidates": 48,
+  "engine": {
+    "embedding_dim": 512,
+    "extractor": "clip",
+    "index_backend": "numpy",
+    "index_ready": true,
+    "metric": "cosine"
+  },
+  "message": null,
+  "query": {
+    "category": null,
+    "has_image": true,
+    "image": {
+      "filename": "upload",
+      "height": 640,
+      "mime": "image/jpeg",
+      "sha256": "6a445869227dbe1eee62c4287742c302816f291ddb8788039aa54c5a5d387b2b",
+      "width": 960
+    },
+    "min_score": 0.2,
+    "text": null,
+    "top_k": 8
+  },
+  "results": [
+    {
+      "matched_on": "visual",
+      "product": {
+        "brand": {
+          "id": 32,
+          "name": "Olaplex",
+          "slug": "olaplex"
+        },
+        "category": {
+          "id": 6,
+          "name": "Beaut\u00e9 & Soins",
+          "slug": "beaute"
+        },
+        "created_at": "2026-11-10T17:37:24Z",
+        "currency": "EUR",
+        "description": "Traitement r\u00e9parateur pour cheveux ab\u00eem\u00e9s.",
+        "id": 45,
+        "image_url": "http://localhost:5000/media/products\\05bfca76acf141ecb02239fca013bdce.jpg",
+        "name": "Olaplex No.3 Hair Perfector",
+        "price": 28.0,
+        "rating": 4.6,
+        "sku": "BEAU-005",
+        "slug": "olaplex-no3-hair-perfector",
+        "stock": 35,
+        "thumbnail_url": "http://localhost:5000/media/products\\05bfca76acf141ecb02239fca013bdce_thumb.jpg",
+        "updated_at": "2026-11-10T17:37:24Z"
+      },
+      "rank": 1,
+      "score": 1.0,
+      "similarity_percent": 100.0,
+      "text_score": 0.0,
+      "visual_score": 1.0
+    },
+    {
+      "matched_on": "visual",
+      "product": {
+        "brand": {
+          "id": 34,
+          "name": "The Ordinary",
+          "slug": "theordinary"
+        },
+        "category": {
+          "id": 6,
+          "name": "Beaut\u00e9 & Soins",
+          "slug": "beaute"
+        },
+        "created_at": "2026-11-10T17:37:24Z",
+        "currency": "EUR",
+        "description": "S\u00e9rum pores dilat\u00e9s et brillance, 30ml.",
+        "id": 47,
+        "image_url": "http://localhost:5000/media/products\\1fd5ee54efc049fc9683f7a7a366f7b4.jpg",
+        "name": "The Ordinary Niacinamide 10%",
+        "price": 5.7,
+        "rating": 4.5,
+        "sku": "BEAU-007",
+        "slug": "the-ordinary-niacinamide-10",
+        "stock": 100,
+        "thumbnail_url": "http://localhost:5000/media/products\\1fd5ee54efc049fc9683f7a7a366f7b4_thumb.jpg",
+        "updated_at": "2026-11-10T17:37:24Z"
+      },
+      "rank": 2,
+      "score": 0.6882,
+      "similarity_percent": 68.8,
+      "text_score": 0.0,
+      "visual_score": 0.6882
+    },
+    {
+      "matched_on": "visual",
+      "product": {
+        "brand": {
+          "id": 18,
+          "name": "Instant Pot",
+          "slug": "instantpot"
+        },
+        "category": {
+          "id": 3,
+          "name": "Maison & Cuisine",
+          "slug": "maison"
+        },
+        "created_at": "2026-11-10T17:37:24Z",
+        "currency": "EUR",
+        "description": "Autocuiseur \u00e9lectrique multifonction 6L.",
+        "id": 19,
+        "image_url": "http://localhost:5000/media/products\\2f2995ce2f124ef3a3e15ada6829c5b4.jpg",
+        "name": "Instant Pot Duo 7-en-1",
+        "price": 89.99,
+        "rating": 4.5,
+        "sku": "MAIS-003",
+        "slug": "instant-pot-duo-7-en-1",
+        "stock": 25,
+        "thumbnail_url": "http://localhost:5000/media/products\\2f2995ce2f124ef3a3e15ada6829c5b4_thumb.jpg",
+        "updated_at": "2026-11-10T17:37:24Z"
+      },
+      "rank": 3,
+      "score": 0.6801,
+      "similarity_percent": 68.0,
+      "text_score": 0.0,
+      "visual_score": 0.6801
+    },
+    {
+      "matched_on": "visual",
+      "product": {
+        "brand": {
+          "id": 30,
+          "name": "Charlotte Tilbury",
+          "slug": "charlottetilbury"
+        },
+        "category": {
+          "id": 6,
+          "name": "Beaut\u00e9 & Soins",
+          "slug": "beaute"
+        },
+        "created_at": "2026-11-10T17:37:24Z",
+        "currency": "EUR",
+        "description": "Rouge \u00e0 l\u00e8vres satin\u00e9 teinte rose poudr\u00e9 iconique.",
+        "id": 43,
+        "image_url": "http://localhost:5000/media/products\\940040a8a4e843fd862ffefbf673d924.jpg",
+        "name": "Charlotte Tilbury Pillow Talk",
+        "price": 36.0,
+        "rating": 4.7,
+        "sku": "BEAU-003",
+        "slug": "charlotte-tilbury-pillow-talk",
+        "stock": 25,
+        "thumbnail_url": "http://localhost:5000/media/products\\940040a8a4e843fd862ffefbf673d924_thumb.jpg",
+        "updated_at": "2026-11-10T17:37:24Z"
+      },
+      "rank": 4,
+      "score": 0.6751,
+      "similarity_percent": 67.5,
+      "text_score": 0.0,
+      "visual_score": 0.6751
+    },
+    {
+      "matched_on": "visual",
+      "product": {
+        "brand": {
+          "id": 16,
+          "name": "Dyson",
+          "slug": "dyson"
+        },
+        "category": {
+          "id": 3,
+          "name": "Maison & Cuisine",
+          "slug": "maison"
+        },
+        "created_at": "2026-11-10T17:37:24Z",
+        "currency": "EUR",
+        "description": "Aspirateur sans fil laser, 60 min d'autonomie.",
+        "id": 17,
+        "image_url": "http://localhost:5000/media/products\\485a45ae25304ac5b718e038dff8200f.jpg",
+        "name": "Dyson V15 Detect Aspirateur",
+        "price": 699.0,
+        "rating": 4.7,
+        "sku": "MAIS-001",
+        "slug": "dyson-v15-detect-aspirateur",
+        "stock": 9,
+        "thumbnail_url": "http://localhost:5000/media/products\\485a45ae25304ac5b718e038dff8200f_thumb.jpg",
+        "updated_at": "2026-11-10T17:37:24Z"
+      },
+      "rank": 5,
+      "score": 0.6526,
+      "similarity_percent": 65.3,
+      "text_score": 0.0,
+      "visual_score": 0.6526
+    },
+    {
+      "matched_on": "visual",
+      "product": {
+        "brand": {
+          "id": 20,
+          "name": "Philips",
+          "slug": "philips"
+        },
+        "category": {
+          "id": 3,
+          "name": "Maison & Cuisine",
+          "slug": "maison"
+        },
+        "created_at": "2026-11-10T17:37:24Z",
+        "currency": "EUR",
+        "description": "Kit 3 ampoules LED connect\u00e9es + pont Hue.",
+        "id": 21,
+        "image_url": "http://localhost:5000/media/products\\463dc9762d4a44d1832b89a7750e1e17.jpg",
+        "name": "Philips Hue Starter Kit",
+        "price": 79.99,
+        "rating": 4.3,
+        "sku": "MAIS-005",
+        "slug": "philips-hue-starter-kit",
+        "stock": 15,
+        "thumbnail_url": "http://localhost:5000/media/products\\463dc9762d4a44d1832b89a7750e1e17_thumb.jpg",
+        "updated_at": "2026-11-10T17:37:24Z"
+      },
+      "rank": 6,
+      "score": 0.6524,
+      "similarity_percent": 65.2,
+      "text_score": 0.0,
+      "visual_score": 0.6524
+    },
+    {
+      "matched_on": "visual",
+      "product": {
+        "brand": {
+          "id": 36,
+          "name": "G\u00e9n\u00e9rique",
+          "slug": "generic"
+        },
+        "category": {
+          "id": 4,
+          "name": "Sport & Plein air",
+          "slug": "sport"
+        },
+        "created_at": "2026-11-10T17:37:24Z",
+        "currency": "EUR",
+        "description": "Planche shortboard en mousse EPS, d\u00e9butants.",
+        "id": 31,
+        "image_url": "http://localhost:5000/media/products\\666154e502f842f88b764ae18371d110.jpg",
+        "name": "Planche de Surf Shortboard 6'0''",
+        "price": 349.0,
+        "rating": 4.3,
+        "sku": "SPRT-007",
+        "slug": "planche-de-surf-shortboard-60",
+        "stock": 4,
+        "thumbnail_url": "http://localhost:5000/media/products\\666154e502f842f88b764ae18371d110_thumb.jpg",
+        "updated_at": "2026-11-10T17:37:24Z"
+      },
+      "rank": 7,
+      "score": 0.6434,
+      "similarity_percent": 64.3,
+      "text_score": 0.0,
+      "visual_score": 0.6434
+    },
+    {
+      "matched_on": "visual",
+      "product": {
+        "brand": {
+          "id": 15,
+          "name": "New Balance",
+          "slug": "newbalance"
+        },
+        "category": {
+          "id": 2,
+          "name": "V\u00eatements & Chaussures",
+          "slug": "vetements"
+        },
+        "created_at": "2026-11-10T17:37:24Z",
+        "currency": "EUR",
+        "description": "Sneaker USA premium, semelle ENCAP, coloris gris.",
+        "id": 16,
+        "image_url": "http://localhost:5000/media/products\\6f2fe35730874ff188f3be61fc70e90f.jpg",
+        "name": "New Balance 990v6 Gris",
+        "price": 189.99,
+        "rating": 4.6,
+        "sku": "VEST-008",
+        "slug": "new-balance-990v6-gris",
+        "stock": 15,
+        "thumbnail_url": "http://localhost:5000/media/products\\6f2fe35730874ff188f3be61fc70e90f_thumb.jpg",
+        "updated_at": "2026-11-10T17:37:24Z"
+      },
+      "rank": 8,
+      "score": 0.6371,
+      "similarity_percent": 63.7,
+      "text_score": 0.0,
+      "visual_score": 0.6371
+    }
+  ],
+  "returned": 8,
+  "took_ms": 690.6
+}

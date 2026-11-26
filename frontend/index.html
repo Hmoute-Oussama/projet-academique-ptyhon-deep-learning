@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0e0d0a" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <meta
+      name="description"
+      content="VisionCart — recherchez un article par l'image. Moteur CBIR e-commerce basé sur ResNet50."
+    />
+    <title>VisionCart — Recherche d'articles par image</title>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('visioncart.theme');
+          var prefersDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (stored === 'dark' || (stored === null && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="h-full">
+    <div id="root" class="min-h-full"></div>
+    <noscript>
+      VisionCart nécessite JavaScript pour fonctionner.
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
