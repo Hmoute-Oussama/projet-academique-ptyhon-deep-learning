@@ -25,7 +25,7 @@ export function ImagePreview({ file, onReplace, onCancel, className }: ImagePrev
   return (
     <div
       className={cn(
-        'flex items-center gap-4 rounded-xl border border-ink-200 bg-white p-3 dark:border-ink-800 dark:bg-ink-900',
+        'flex items-center gap-4 rounded-lg border border-ink-300/70 bg-white p-3 dark:border-panel-border dark:bg-panel',
         className,
       )}
     >

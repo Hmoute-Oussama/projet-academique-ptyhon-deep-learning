@@ -9,6 +9,7 @@ import {
   type ImageValidationRules,
 } from '@/lib/imageValidation';
 import { setQueryImage } from '@/lib/queryImageStore';
+import { clearSearchResult, setSearchResult } from '@/lib/searchResultStore';
 import type { SearchResponse } from '@/types/api';
 
 export interface ImageSearchInput {
@@ -67,7 +68,9 @@ export function useImageSearch(rules: ImageValidationRules = {}): UseImageSearch
         min_score: input.min_score,
         use_camera: input.use_camera,
       };
-      return searchByImage(params);
+      const result = await searchByImage(params);
+      setSearchResult(result);
+      return result;
     },
   });
 
@@ -82,5 +85,10 @@ export function useImageSearch(rules: ImageValidationRules = {}): UseImageSearch
     [mutation],
   );
 
-  return { run, mutation, reset: mutation.reset };
+  const reset = useCallback(() => {
+    clearSearchResult();
+    mutation.reset();
+  }, [mutation]);
+
+  return { run, mutation, reset };
 }

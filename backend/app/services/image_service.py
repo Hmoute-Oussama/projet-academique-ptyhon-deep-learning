@@ -6,17 +6,16 @@ from __future__ import annotations
 
 import hashlib
 import io
-import os
 import uuid
+from contextlib import suppress
 from pathlib import Path
-from typing import NamedTuple
+from typing import ClassVar, NamedTuple
 
 from PIL import Image as PILImage
-from PIL import UnidentifiedImageError
 
 from ..errors import (
-    InvalidImageError,
     ImageTooSmallError,
+    InvalidImageError,
     PayloadTooLargeError,
     UnsupportedMediaTypeError,
 )
@@ -35,7 +34,7 @@ class ImageInfo(NamedTuple):
 class ImageService:
     """Validation, stockage et génération de miniatures."""
 
-    THUMBNAIL_SIZE = (256, 256)
+    THUMBNAIL_SIZE = (512, 512)
     THUMBNAIL_SUFFIX = "_thumb"
 
     def __init__(
@@ -57,7 +56,7 @@ class ImageService:
         self.products_dir.mkdir(parents=True, exist_ok=True)
 
     # --- Extension MIME → ext fichier ---
-    _MIME_EXT: dict[str, str] = {
+    _MIME_EXT: ClassVar[dict[str, str]] = {
         "image/jpeg": ".jpg",
         "image/png": ".png",
         "image/webp": ".webp",
@@ -80,7 +79,7 @@ class ImageService:
             img.verify()  # détecte les fichiers corrompus
             # Re-open après verify() car l'image est consommée
             img = PILImage.open(io.BytesIO(file_data))
-        except (UnidentifiedImageError, Exception) as exc:
+        except Exception as exc:
             raise InvalidImageError(
                 "Le fichier fourni n'est pas une image valide ou est corrompu."
             ) from exc
@@ -118,8 +117,13 @@ class ImageService:
         # 6. SHA-256 pour déduplication
         sha256 = hashlib.sha256(file_data).hexdigest()
 
-        # 7. Conversion RGB si besoin (RGBA, P, …)
-        if img.mode not in ("RGB", "L"):
+        # 7. Aplatir la transparence sur blanc pour éviter un fond noir.
+        if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):
+            rgba = img.convert("RGBA")
+            background = PILImage.new("RGB", rgba.size, "white")
+            background.paste(rgba, mask=rgba.getchannel("A"))
+            img = background
+        elif img.mode != "RGB":
             img = img.convert("RGB")
 
         # 8. Sauvegarde image principale
@@ -130,15 +134,13 @@ class ImageService:
 
         # 9. Miniature
         thumb_path: str | None = None
-        try:
+        with suppress(Exception):
             thumb = img.copy()
-            thumb.thumbnail(self.THUMBNAIL_SIZE, PILImage.LANCZOS)
+            thumb.thumbnail(self.THUMBNAIL_SIZE, PILImage.Resampling.LANCZOS)
             thumb_name = f"{dest_path.stem}{self.THUMBNAIL_SUFFIX}{ext}"
             thumb_dest = self.products_dir / thumb_name
-            thumb.save(str(thumb_dest), quality=85)
+            thumb.save(str(thumb_dest), quality=90, method=6)
             thumb_path = str(Path("products") / thumb_name)
-        except Exception:  # noqa: BLE001
-            pass  # miniature non critique
 
         rel_path = str(Path("products") / unique_name)
         return ImageInfo(
@@ -154,10 +156,8 @@ class ImageService:
     def delete(self, relative_path: str) -> None:
         """Supprime un fichier image du disque (ne lève pas d'erreur si absent)."""
         full = self.media_root / relative_path
-        try:
+        with suppress(Exception):
             full.unlink(missing_ok=True)
-        except Exception:  # noqa: BLE001
-            pass
 
     def open_pil(self, file_data: bytes) -> PILImage.Image:
         """Ouvre une image PIL depuis des bytes bruts (pour l'extraction de features)."""

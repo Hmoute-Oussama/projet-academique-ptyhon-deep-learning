@@ -1,37 +1,14 @@
 import { apiDelete, apiGet, apiPost, apiPut, buildQueryString } from './client';
 import type {
-  AdminMe,
   AdminProductPayload,
   AdminProductsQuery,
   AdminStats,
-  AdminUser,
-  LoginResponse,
   PagedProducts,
   Product,
   ProductReindexResponse,
   ReindexRequest,
   ReindexResponse,
 } from '@/types/api';
-
-/* --------------------------- Authentification --------------------------- */
-
-/** POST /admin/auth/login */
-export function adminLogin(email: string, password: string): Promise<LoginResponse> {
-  return apiPost<LoginResponse>('/admin/auth/login', { email, password });
-}
-
-/** POST /admin/auth/refresh */
-export function adminRefresh(refreshToken: string): Promise<{
-  access_token: string;
-  expires_in: number;
-}> {
-  return apiPost('/admin/auth/refresh', { refresh_token: refreshToken });
-}
-
-/** GET /admin/me */
-export function adminMe(): Promise<AdminMe> {
-  return apiGet<AdminMe>('/admin/me');
-}
 
 /* ------------------------------- Produits ------------------------------- */
 
@@ -53,6 +30,11 @@ function buildProductFormData(payload: AdminProductPayload, image?: Blob): FormD
     form.append('image', image, 'product.jpg');
   }
   return form;
+}
+
+/** GET /admin/products/{id} — produit admin, y compris inactif. */
+export function getAdminProduct(id: number): Promise<Product> {
+  return apiGet<Product>(`/admin/products/${id}`);
 }
 
 /** POST /admin/products — création (multipart : `payload` JSON + `image`). */
@@ -100,5 +82,3 @@ export function reindexAll(body: ReindexRequest): Promise<ReindexResponse> {
 export function getAdminStats(): Promise<AdminStats> {
   return apiGet<AdminStats>('/admin/stats');
 }
-
-export type { AdminUser };

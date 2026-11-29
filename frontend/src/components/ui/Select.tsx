@@ -42,11 +42,11 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy || undefined}
           className={cn(
-            'h-10 w-full appearance-none rounded-md border bg-white px-3 pr-9 text-sm text-ink-900 transition-colors',
-            'focus:outline-none focus:ring-1 focus:ring-clay-500 focus:border-clay-500',
-            'disabled:cursor-not-allowed disabled:bg-ink-100',
-            'dark:bg-ink-900 dark:text-ink-100',
-            error ? 'border-red-400 focus:ring-red-500' : 'border-ink-200 dark:border-ink-700',
+            'h-9 w-full appearance-none rounded-md border bg-white px-3 pr-9 text-sm text-ink-950 transition-colors',
+            'focus:outline-none focus:ring-2 focus:ring-amazon-orange/40 focus:border-amazon-orange',
+            'disabled:cursor-not-allowed disabled:bg-ink-200',
+            'dark:bg-panel-raised dark:text-ink-100',
+            error ? 'border-red-500 focus:ring-red-500/40' : 'border-ink-400/80 dark:border-panel-border',
             className,
           )}
           {...props}

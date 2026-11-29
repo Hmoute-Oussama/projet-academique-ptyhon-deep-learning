@@ -25,9 +25,6 @@ python-dotenv>=1.0
 Pillow>=11.0
 numpy>=2.0
 
-# --- Sécurité ---
-PyJWT>=2.9
-
 # --- Serveurs d'application ---
 waitress>=3.0 ; sys_platform == "win32"
 gunicorn>=23.0 ; sys_platform != "win32"

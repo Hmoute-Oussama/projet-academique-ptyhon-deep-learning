@@ -5,8 +5,8 @@ Toutes les erreurs lèvent une VisionCartError typée ; jamais de abort() brut.
 
 from __future__ import annotations
 
+import re
 import uuid
-from http import HTTPStatus
 from typing import Any
 
 from flask import Flask, jsonify, request
@@ -64,11 +64,6 @@ class ImageTooSmallError(VisionCartError):
     code = "IMAGE_TOO_SMALL"
 
 
-class UnauthorizedError(VisionCartError):
-    http_status = 401
-    code = "UNAUTHORIZED"
-
-
 class ForbiddenError(VisionCartError):
     http_status = 403
     code = "FORBIDDEN"
@@ -107,12 +102,20 @@ def register_error_handlers(app: Flask) -> None:
 
     @app.before_request
     def _attach_request_id():
-        request.request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
+        supplied = request.headers.get("X-Request-ID", "")
+        request.request_id = (
+            supplied
+            if re.fullmatch(r"[A-Za-z0-9._:-]{1,64}", supplied)
+            else str(uuid.uuid4())
+        )
 
     @app.after_request
     def _add_request_id_header(response):
         request_id = getattr(request, "request_id", "")
         response.headers["X-Request-ID"] = request_id
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         return response
 
     @app.errorhandler(VisionCartError)

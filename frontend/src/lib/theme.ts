@@ -14,9 +14,7 @@ export function getStoredTheme(): Theme | null {
 export function getPreferredTheme(): Theme {
   const stored = getStoredTheme();
   if (stored) return stored;
-  if (typeof window !== 'undefined' && window.matchMedia) {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  }
+  /* Le thème clair est le thème par défaut, comme sur Amazon. */
   return 'light';
 }
 

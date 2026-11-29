@@ -9,39 +9,6 @@ from flask import Flask
 
 
 def register_cli(app: Flask) -> None:
-
-    @app.cli.command("seed-admin")
-    @click.option("--email", default=None, help="Email administrateur")
-    @click.option("--password", default=None, help="Mot de passe")
-    @click.option("--name", default="Administrateur", help="Nom complet")
-    def seed_admin(email, password, name):
-        """Crée le compte administrateur initial."""
-        from werkzeug.security import generate_password_hash
-        from sqlalchemy import select
-        from .extensions import db
-        from .models import AdminUser
-
-        email = email or app.config.get("ADMIN_EMAIL", "admin@visioncart.local")
-        password = password or app.config.get("ADMIN_PASSWORD", "Admin123!")
-
-        existing = db.session.execute(
-            select(AdminUser).where(AdminUser.email == email)
-        ).scalar_one_or_none()
-
-        if existing:
-            click.echo(f"L'administrateur {email!r} existe déjà.")
-            return
-
-        user = AdminUser(
-            email=email,
-            password_hash=generate_password_hash(password),
-            full_name=name,
-            is_active=True,
-        )
-        db.session.add(user)
-        db.session.commit()
-        click.echo(f"Administrateur créé : {email}")
-
     @app.cli.command("build-index")
     @click.option("--scope", default="all", help="all | missing | stale")
     @click.option("--force", is_flag=True, default=False)

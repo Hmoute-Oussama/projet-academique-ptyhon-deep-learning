@@ -2,16 +2,14 @@
 VisionCart — Modèles SQLAlchemy 2.
 """
 
-from .product import Brand, Category, Product, ProductImage, ImageEmbedding
-from .admin import AdminUser
+from .product import Brand, Category, ImageEmbedding, Product, ProductImage
 from .search_log import SearchLog
 
 __all__ = [
     "Brand",
     "Category",
+    "ImageEmbedding",
     "Product",
     "ProductImage",
-    "ImageEmbedding",
-    "AdminUser",
     "SearchLog",
 ]

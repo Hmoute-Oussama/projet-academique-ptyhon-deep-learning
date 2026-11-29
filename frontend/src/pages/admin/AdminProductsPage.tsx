@@ -3,39 +3,35 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Pencil, Plus, RefreshCw, Search, Trash2 } from 'lucide-react';
 import { getAdminProducts, deleteAdminProduct, reindexProduct } from '@/api/admin';
+import { getErrorMessage } from '@/api/errors';
 import { Container } from '@/components/layout/Container';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { Pagination } from '@/components/ui/Pagination';
 import { SmartImage } from '@/components/ui/SmartImage';
 import { Modal } from '@/components/ui/Modal';
-import { useAuth } from '@/hooks/useAuth';
+import { useDebounce } from '@/hooks/useDebounce';
 import { useToast } from '@/hooks/useToast';
 import { formatPrice } from '@/lib/formatters';
 import type { Product } from '@/types/api';
 
 export default function AdminProductsPage() {
-  const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
   const [page, setPage] = useState(1);
   const [q, setQ] = useState('');
+  const debouncedQ = useDebounce(q, 300);
   const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
 
-  if (!isAuthenticated) {
-    navigate('/admin/login', { replace: true });
-    return null;
-  }
-
-  const { data, isLoading } = useQuery({
-    queryKey: ['admin', 'products', { page, q }],
-    queryFn: () => getAdminProducts({ page, per_page: 20, q: q || undefined }),
-    enabled: isAuthenticated,
+  const { data, isLoading, isError, error, refetch } = useQuery({
+    queryKey: ['admin', 'products', { page, q: debouncedQ }],
+    queryFn: () => getAdminProducts({ page, per_page: 20, q: debouncedQ || undefined }),
   });
 
   const deleteMutation = useMutation({
@@ -44,14 +40,29 @@ export default function AdminProductsPage() {
       toast({ variant: 'success', title: 'Produit supprimé' });
       setDeleteTarget(null);
       queryClient.invalidateQueries({ queryKey: ['admin', 'products'] });
+      queryClient.invalidateQueries({ queryKey: ['catalog'] });
+      queryClient.invalidateQueries({ queryKey: ['product'] });
     },
-    onError: () => toast({ variant: 'error', title: 'Erreur lors de la suppression' }),
+    onError: (err) =>
+      toast({
+        variant: 'error',
+        title: 'Erreur lors de la suppression',
+        description: getErrorMessage(err),
+      }),
   });
 
   const reindexMutation = useMutation({
     mutationFn: (id: number) => reindexProduct(id),
-    onSuccess: (res) => toast({ variant: 'success', title: 'Ré-indexé', description: `${res.took_ms.toFixed(0)} ms` }),
-    onError: () => toast({ variant: 'error', title: 'Erreur ré-indexation' }),
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: ['meta'] });
+      toast({ variant: 'success', title: 'Ré-indexé', description: `${res.took_ms.toFixed(0)} ms` });
+    },
+    onError: (err) =>
+      toast({
+        variant: 'error',
+        title: 'Erreur de ré-indexation',
+        description: getErrorMessage(err),
+      }),
   });
 
   return (
@@ -94,6 +105,8 @@ export default function AdminProductsPage() {
               <Skeleton key={i} className="h-14 rounded-lg" />
             ))}
           </div>
+        ) : isError ? (
+          <ErrorState error={error} title="Erreur lors du chargement" onRetry={() => refetch()} />
         ) : !data || data.items.length === 0 ? (
           <EmptyState title="Aucun produit" description="Ajoutez votre premier produit." />
         ) : (

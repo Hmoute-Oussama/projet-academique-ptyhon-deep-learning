@@ -1,21 +1,26 @@
-import { useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Package, Star } from 'lucide-react';
+import { ChevronRight, Package, Star } from 'lucide-react';
 import { getProduct } from '@/api/products';
+import { isApiError } from '@/api/errors';
 import { Container } from '@/components/layout/Container';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { SmartImage } from '@/components/ui/SmartImage';
+import { Price } from '@/components/ui/Price';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { ProductCard } from '@/components/catalog/ProductCard';
-import { formatPrice, formatDate } from '@/lib/formatters';
+import { formatDate } from '@/lib/formatters';
 
 export default function ProductPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
-  const { data: product, isLoading, isError, error } = useQuery({
+  useEffect(() => setSelectedImage(null), [slug]);
+
+  const { data: product, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['product', slug],
     queryFn: () => getProduct(slug!),
     enabled: !!slug,
@@ -24,178 +29,293 @@ export default function ProductPage() {
 
   if (isLoading) {
     return (
-      <Container className="py-12">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
-          <Skeleton className="aspect-[4/5] rounded-2xl" />
-          <div className="space-y-5">
-            <Skeleton className="h-10 w-3/4 rounded-lg" />
-            <Skeleton className="h-8 w-1/3 rounded-lg" />
-            <Skeleton className="h-32 rounded-lg" />
-            <Skeleton className="h-12 w-48 rounded-lg" />
+      <div className="bg-white py-6 dark:bg-ink-950">
+        <Container>
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.4fr)_280px]">
+            <Skeleton className="aspect-square rounded-lg" />
+            <div className="space-y-4">
+              <Skeleton className="h-8 w-3/4 rounded-md" />
+              <Skeleton className="h-6 w-1/3 rounded-md" />
+              <Skeleton className="h-24 rounded-md" />
+              <Skeleton className="h-12 w-48 rounded-md" />
+            </div>
+            <Skeleton className="h-72 rounded-lg" />
           </div>
-        </div>
-      </Container>
+        </Container>
+      </div>
     );
   }
 
   if (isError || !product) {
+    const notFound = !error || (isApiError(error) && error.status === 404);
     return (
-      <Container className="py-20">
-        <ErrorState
-          error={error ?? new Error("Ce produit n'existe pas ou a été supprimé.")}
-          title="Produit introuvable"
-          onRetry={() => navigate('/catalogue')}
-        />
-      </Container>
+      <div className="bg-white py-16 dark:bg-ink-950">
+        <Container>
+          <ErrorState
+            error={error ?? new Error("Ce produit n'existe pas ou a été supprimé.")}
+            title={notFound ? 'Produit introuvable' : 'Impossible de charger le produit'}
+            onRetry={notFound ? undefined : () => void refetch()}
+          />
+        </Container>
+      </div>
     );
   }
 
   return (
-    <div className="py-10">
-      <Container>
-        {/* Breadcrumb */}
-        <div className="mb-8 flex items-center gap-2 text-sm text-ink-400">
-          <button
-            onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-1 transition-colors hover:text-clay-600 dark:hover:text-clay-400"
-          >
-            <ArrowLeft className="h-4 w-4" /> Retour
-          </button>
+    <div className="min-h-screen bg-white pb-12 dark:bg-ink-950">
+      <Container className="pt-3">
+        {/* Fil d'Ariane */}
+        <nav
+          aria-label="Fil d'Ariane"
+          className="flex flex-wrap items-center gap-1 text-[12px] text-ink-500 dark:text-ink-400"
+        >
+          <Link to="/" className="text-amazon-link hover:text-amazon-link-hover hover:underline">
+            Accueil
+          </Link>
+          <ChevronRight className="h-3 w-3" aria-hidden="true" />
+          <Link to="/catalogue" className="text-amazon-link hover:text-amazon-link-hover hover:underline">
+            Catalogue
+          </Link>
           {product.category && (
             <>
-              <span>/</span>
+              <ChevronRight className="h-3 w-3" aria-hidden="true" />
               <button
+                type="button"
                 onClick={() => navigate(`/catalogue?category=${product.category!.slug}`)}
-                className="transition-colors hover:text-clay-600 dark:hover:text-clay-400"
+                className="text-amazon-link hover:text-amazon-link-hover hover:underline"
               >
                 {product.category.name}
               </button>
             </>
           )}
-          <span>/</span>
-          <span className="truncate text-ink-700 dark:text-ink-200">{product.name}</span>
-        </div>
+          <ChevronRight className="h-3 w-3" aria-hidden="true" />
+          <span className="truncate text-ink-950 dark:text-ink-100">{product.name}</span>
+        </nav>
 
-        {/* Product */}
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_1.1fr]">
-          {/* Gallery */}
+        {/* Produit */}
+        <div className="mt-5 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.4fr)_280px] xl:gap-12">
+          {/* Galerie */}
           <div className="space-y-3">
-            <div className="overflow-hidden rounded-2xl border border-ink-200/60 bg-surface-muted dark:border-ink-800 dark:bg-ink-900">
+            <div className="overflow-hidden rounded-[4px] border border-amazon-border bg-white dark:border-panel-border dark:bg-panel">
               <SmartImage
-                src={product.image_url}
+                src={selectedImage ?? product.image_url}
                 alt={product.name}
-                className="aspect-[4/5] w-full object-contain"
+                className="aspect-square w-full object-contain p-7"
               />
             </div>
             {product.gallery && product.gallery.length > 0 && (
-              <div className="flex gap-2 overflow-x-auto pb-1">
+              <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
                 {product.gallery.map((url, i) => (
-                  <div
-                    key={i}
-                    className="h-18 w-18 flex-shrink-0 overflow-hidden rounded-lg border border-ink-200 dark:border-ink-800"
-                    style={{ height: '72px', width: '72px' }}
+                  <button
+                    key={url}
+                    type="button"
+                    onClick={() => setSelectedImage(url)}
+                    aria-label={`Afficher la vue ${i + 2}`}
+                    aria-pressed={selectedImage === url}
+                    className={`h-[68px] w-[68px] flex-shrink-0 overflow-hidden rounded-md border bg-white transition-colors dark:bg-panel ${
+                      selectedImage === url
+                        ? 'border-amazon-orange'
+                        : 'border-ink-300 hover:border-amazon-orange dark:border-panel-border'
+                    }`}
                   >
                     <SmartImage
                       src={url}
                       alt={`Vue ${i + 2}`}
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-contain p-1"
                     />
-                  </div>
+                  </button>
                 ))}
               </div>
             )}
           </div>
 
-          {/* Info */}
-          <div className="flex flex-col gap-5 pt-2">
-            {/* Tags */}
-            <div className="flex flex-wrap items-center gap-2">
-              {product.category && <Badge variant="brand">{product.category.name}</Badge>}
-              {product.brand && <Badge variant="outline">{product.brand.name}</Badge>}
-              {!product.is_active && <Badge variant="danger">Inactif</Badge>}
-            </div>
+          {/* Informations */}
+          <div className="min-w-0">
+            {product.category && (
+              <Link
+                to={`/catalogue?category=${product.category.slug}`}
+                className="mb-2 inline-block text-[13px] text-amazon-link hover:text-amazon-link-hover hover:underline"
+              >
+                {product.category.name}
+              </Link>
+            )}
+            {!product.is_active && (
+              <span className="ml-2 rounded-[3px] bg-[#f7e5e2] px-2 py-0.5 text-[11px] font-bold text-amazon-red">
+                Inactif
+              </span>
+            )}
 
-            {/* Title */}
-            <h1 className="font-display text-display-sm font-medium text-balance text-ink-900 dark:text-ink-50">
+            <h1 className="text-[25px] font-medium leading-[1.3] text-ink-950 dark:text-ink-50">
               {product.name}
             </h1>
 
-            {/* Rating */}
+            {product.brand && (
+              <p className="mt-1 text-[13px] text-ink-600 dark:text-ink-300">
+                Voir les articles de la marque{' '}
+                <button
+                  type="button"
+                  onClick={() => navigate(`/catalogue?brand=${product.brand!.slug}`)}
+                  className="text-amazon-link hover:text-amazon-link-hover hover:underline"
+                >
+                  {product.brand.name}
+                </button>
+              </p>
+            )}
+
             {product.rating !== null && (
-              <div className="flex items-center gap-2">
-                <div className="flex">
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px]">
+                <span className="flex items-center" aria-label={`Note ${product.rating.toFixed(1)} sur 5`}>
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star
                       key={i}
-                      className={`h-4 w-4 ${
+                      className={
                         i < Math.round(product.rating!)
-                          ? 'fill-clay-400 text-clay-400'
-                          : 'text-ink-200 dark:text-ink-700'
-                      }`}
+                          ? 'h-4 w-4 fill-amazon-star text-amazon-star'
+                          : 'h-4 w-4 fill-ink-200 text-ink-200 dark:fill-ink-700 dark:text-ink-700'
+                      }
+                      aria-hidden="true"
                     />
                   ))}
-                </div>
-                <span className="text-sm text-ink-400">
-                  {product.rating.toFixed(1)} / 5
+                </span>
+                <span className="text-ink-600 dark:text-ink-300">
+                  {product.rating.toFixed(1)} sur 5
                 </span>
               </div>
             )}
 
-            {/* Price */}
-            <div className="font-display text-display font-semibold text-ink-900 dark:text-ink-50">
-              {formatPrice(product.price, product.currency)}
-            </div>
+            <hr className="my-4 border-ink-200 dark:border-panel-border" />
 
-            {/* Stock */}
-            <div className="flex items-center gap-2 text-sm">
-              <Package className="h-4 w-4 text-ink-400" aria-hidden="true" />
-              {product.stock > 0 ? (
-                <span className="text-sage-600 dark:text-sage-400">{product.stock} en stock</span>
-              ) : (
-                <span className="text-red-600 dark:text-red-400">Rupture de stock</span>
-              )}
+            <div className="flex flex-wrap items-baseline gap-2">
+              <span className="text-[13px] text-ink-600 dark:text-ink-300">Prix :</span>
+              <Price value={product.price} currency={product.currency} size="lg" />
             </div>
-
-            {/* Description */}
-            <p className="max-w-prose text-pretty leading-relaxed text-ink-600 dark:text-ink-400">
-              {product.description}
+            <p className="mt-1 text-[12px] text-ink-500 dark:text-ink-400">
+              Prix affiché dans le catalogue
             </p>
 
-            {/* Meta */}
-            <div className="font-mono text-xs text-ink-400">
-              Réf. {product.sku} · Ajouté le {formatDate(product.created_at)}
+            <div className="mt-4 space-y-2 text-[13px]">
+              <p className="flex items-center gap-2 text-ink-600 dark:text-ink-300">
+                <Package className="h-4 w-4" aria-hidden="true" />
+                {product.stock > 0 ? `${product.stock} en stock` : 'Rupture de stock'}
+              </p>
             </div>
 
-            {/* Actions */}
-            <div className="flex flex-wrap gap-3 pt-3">
-              <Button
-                size="lg"
-                disabled={product.stock === 0}
-                className="flex-1 min-w-[200px]"
+            <hr className="my-4 border-ink-200 dark:border-panel-border" />
+
+            <h2 className="mb-2 text-[16px] font-bold text-ink-950 dark:text-ink-50">
+              À propos de cet article
+            </h2>
+            <p className="text-pretty text-[14px] leading-relaxed text-ink-700 dark:text-ink-300">
+              {product.description || 'Description non renseignée.'}
+            </p>
+
+            <ul className="mt-3 flex flex-col gap-1.5 text-[13px] text-ink-700 dark:text-ink-300">
+              {product.category && (
+                <li className="flex gap-2">
+                  <span className="text-ink-400">•</span>
+                  Catégorie : {product.category.name}
+                </li>
+              )}
+              {product.brand && (
+                <li className="flex gap-2">
+                  <span className="text-ink-400">•</span>
+                  Marque : {product.brand.name}
+                </li>
+              )}
+              <li className="flex gap-2">
+                <span className="text-ink-400">•</span>
+                Référence : {product.sku}
+              </li>
+            </ul>
+
+            {/* Détails */}
+            <h2 className="mt-6 mb-2 text-[16px] font-bold text-ink-950 dark:text-ink-50">
+              Détails du produit
+            </h2>
+            <dl className="overflow-hidden rounded-[4px] border border-ink-200 text-[13px] dark:border-panel-border">
+              {[
+                ['Référence', product.sku],
+                ['Marque', product.brand?.name ?? '—'],
+                ['Catégorie', product.category?.name ?? '—'],
+                ['Ajouté le', formatDate(product.created_at)],
+                ['Disponibilité', product.stock > 0 ? 'En stock' : 'Épuisé'],
+              ].map(([label, value], i) => (
+                <div
+                  key={label}
+                  className={`grid grid-cols-[140px_1fr] gap-3 px-3 py-2 ${
+                    i % 2 === 0 ? 'bg-surface-muted dark:bg-panel-raised' : 'bg-white dark:bg-panel'
+                  }`}
+                >
+                  <dt className="font-medium text-ink-600 dark:text-ink-300">{label}</dt>
+                  <dd className="text-ink-950 dark:text-ink-100">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          {/* Informations pratiques */}
+          <aside>
+            <div className="rounded-[8px] border border-amazon-border bg-white p-5 dark:border-panel-border dark:bg-panel lg:sticky lg:top-[122px]">
+              <Price value={product.price} currency={product.currency} size="lg" />
+              <p className="mt-1 text-[12px] text-ink-500 dark:text-ink-400">
+                Prix affiché dans le catalogue
+              </p>
+
+              <p
+                className={`mt-4 text-[18px] font-medium ${
+                  product.stock > 0 ? 'text-amazon-green' : 'text-amazon-red'
+                }`}
               >
-                {product.stock > 0 ? 'Ajouter au panier' : 'Indisponible'}
-              </Button>
+                {product.stock > 0 ? 'En stock' : 'Indisponible'}
+              </p>
+
               <Button
-                variant="outline"
                 size="lg"
+                fullWidth
+                className="mt-4 h-10 rounded-full text-[14px]"
                 onClick={() => navigate('/recherche')}
               >
-                Trouver similaire
+                Rechercher par image
               </Button>
+              <p className="mt-2 text-[12px] leading-relaxed text-ink-500 dark:text-ink-400">
+                Ce catalogue ne permet pas de passer commande en ligne.
+              </p>
+
+              <dl className="mt-4 space-y-1.5 border-t border-ink-200 pt-3 text-[12px] text-ink-600 dark:border-panel-border dark:text-ink-300">
+                <div className="flex justify-between gap-3">
+                  <dt>Référence</dt>
+                  <dd className="text-right font-medium text-ink-950 dark:text-ink-100">{product.sku}</dd>
+                </div>
+                {product.category && (
+                  <div className="flex justify-between gap-3">
+                    <dt>Catégorie</dt>
+                    <dd className="text-right font-medium text-ink-950 dark:text-ink-100">
+                      {product.category.name}
+                    </dd>
+                  </div>
+                )}
+              </dl>
             </div>
-          </div>
+          </aside>
         </div>
 
-        {/* Related */}
+        {/* Produits associés */}
         {product.related && product.related.length > 0 && (
-          <section className="mt-16 border-t border-ink-200/60 pt-12 dark:border-ink-800/60">
-            <h2 className="mb-6 font-display text-display-sm font-medium text-ink-900 dark:text-ink-50">
-              Vous pourriez aussi aimer
-            </h2>
-            <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
-              {product.related.slice(0, 4).map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
+          <section className="mt-10">
+            <div className="rounded-lg bg-white p-5 shadow-card dark:bg-panel">
+              <h2 className="mb-4 text-[19px] font-bold text-ink-950 dark:text-ink-50">
+                À découvrir également
+              </h2>
+              <div className="no-scrollbar flex gap-6 overflow-x-auto pb-2">
+                {product.related.slice(0, 6).map((relatedProduct) => (
+                  <ProductCard
+                    key={relatedProduct.id}
+                    product={relatedProduct}
+                    variant="bare"
+                    className="w-[180px] shrink-0 sm:w-[205px]"
+                  />
+                ))}
+              </div>
             </div>
           </section>
         )}

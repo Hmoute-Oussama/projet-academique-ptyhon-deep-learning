@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 
 import numpy as np
-from sqlalchemy import select
+from sqlalchemy import and_, select
 
 from ..extensions import db
 from ..models import ImageEmbedding, Product, ProductImage
@@ -81,16 +81,16 @@ class IngestService:
         ).where(Product.is_active == True)  # noqa: E712
 
         if scope == "missing":
-            # Produits dont aucune image n'a d'embedding
-            from sqlalchemy import not_, exists
-
-            query = query.where(
-                not_(
-                    exists().where(
+            query = (
+                query.outerjoin(
+                    ProductImage,
+                    and_(
                         ProductImage.product_id == Product.id,
-                        ImageEmbedding.product_image_id == ProductImage.id,
-                    )
+                        ProductImage.is_primary.is_(True),
+                    ),
                 )
+                .outerjoin(ImageEmbedding, ImageEmbedding.product_image_id == ProductImage.id)
+                .where(ImageEmbedding.id.is_(None))
             )
         elif scope == "stale" and not force:
             query = query.join(Product.images).join(ProductImage.embedding).where(
@@ -107,7 +107,8 @@ class IngestService:
                     processed += 1
                 else:
                     skipped += 1
-            except Exception:  # noqa: BLE001
+            except Exception:
+                db.session.rollback()
                 failed += 1
 
         took_ms = (time.perf_counter() - t0) * 1000

@@ -32,10 +32,8 @@ export const CATALOG_PER_PAGE_OPTIONS = [12, 24, 36, 48, 60] as const;
 /** Clés de stockage local / session. */
 export const STORAGE_KEYS = {
   theme: 'visioncart.theme',
-  accessToken: 'visioncart.auth.accessToken',
-  refreshToken: 'visioncart.auth.refreshToken',
   queryImage: 'visioncart.queryImage',
-  cart: 'visioncart.cart',
+  searchResult: 'visioncart.searchResult',
 } as const;
 
 /** Libellés de tri du catalogue (enum de l'API → texte FR). */

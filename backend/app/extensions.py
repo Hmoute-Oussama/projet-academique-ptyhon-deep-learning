@@ -11,8 +11,4 @@ from flask_sqlalchemy import SQLAlchemy
 db = SQLAlchemy()
 migrate = Migrate()
 cors = CORS()
-limiter = Limiter(
-    key_func=get_remote_address,
-    default_limits=["200/minute"],
-    storage_uri="memory://",
-)
+limiter = Limiter(key_func=get_remote_address)

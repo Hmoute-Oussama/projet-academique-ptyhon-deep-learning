@@ -1,6 +1,8 @@
 """Script de test rapide de tous les endpoints API."""
-import os, sys
+import os
+import sys
 from io import BytesIO
+from pathlib import Path
 
 os.environ['DATABASE_URL'] = 'sqlite:///c:/Users/Latitude 5550/Desktop/site e-com python/backend/var/visioncart.db'
 os.environ['EXTRACTOR'] = 'classical'
@@ -8,7 +10,7 @@ os.environ['INDEX_BACKEND'] = 'numpy'
 os.environ['MEDIA_ROOT'] = 'c:/Users/Latitude 5550/Desktop/site e-com python/backend/data/media'
 os.environ['INDEX_DIR'] = 'c:/Users/Latitude 5550/Desktop/site e-com python/backend/data/index'
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from app import create_app
 
 app = create_app('development')
@@ -39,8 +41,7 @@ with app.test_client() as c:
     r = c.get('/api/v1/search/config')
     tests.append(('GET /search/config', r.status_code, f"ready={r.json['index_ready']}"))
 
-    with open('data/media/products/placeholder.jpg', 'rb') as f:
-        img = f.read()
+    img = Path('data/media/products/placeholder.jpg').read_bytes()
     r = c.post('/api/v1/search/image',
         data={'image': (BytesIO(img), 'test.jpg'), 'top_k': '3'},
         content_type='multipart/form-data')
@@ -51,13 +52,7 @@ with app.test_client() as c:
         content_type='application/json')
     tests.append(('POST /search/text', r.status_code, f"{r.json['pagination']['total']} matches"))
 
-    r = c.post('/api/v1/admin/auth/login',
-        json={'email': 'admin@visioncart.local', 'password': 'Admin123!'},
-        content_type='application/json')
-    tests.append(('POST /admin/auth/login', r.status_code, 'ok' if 'access_token' in r.json else 'fail'))
-    token = r.json.get('access_token', '')
-
-    r = c.get('/api/v1/admin/stats', headers={'Authorization': f'Bearer {token}'})
+    r = c.get('/api/v1/admin/stats')
     tests.append(('GET /admin/stats', r.status_code, f"{r.json.get('products', '?')} products"))
 
     r = c.get('/api/v1/metrics')

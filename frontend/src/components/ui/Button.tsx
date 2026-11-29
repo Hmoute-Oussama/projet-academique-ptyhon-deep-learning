@@ -2,7 +2,7 @@ import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { Spinner, type SpinnerSize } from './Spinner';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'buy';
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'icon';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -15,23 +15,27 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANTS: Record<ButtonVariant, string> = {
+  /* Action principale de l'interface. */
   primary:
-    'bg-ink-900 text-ink-50 hover:bg-ink-800 active:bg-ink-950 dark:bg-ink-50 dark:text-ink-950 dark:hover:bg-white shadow-sm',
+    'rounded-full border border-amazon-yellow-border bg-amazon-yellow text-ink-950 shadow-sm hover:bg-amazon-yellow-hover active:bg-[#e8bc00]',
+  /* Bouton orange « Acheter maintenant ». */
+  buy: 'rounded-full border border-[#e88a00] bg-amazon-orange text-ink-950 shadow-sm hover:bg-amazon-orange-hover active:bg-[#e07f00]',
+  /* Bouton blanc bordé, style Amazon. */
   secondary:
-    'bg-clay-600 text-clay-50 hover:bg-clay-700 active:bg-clay-800 shadow-sm dark:bg-clay-600 dark:hover:bg-clay-500',
+    'rounded-lg border border-ink-300 bg-white text-ink-950 shadow-sm hover:bg-surface-muted active:bg-ink-200 dark:border-panel-border dark:bg-panel dark:text-ink-100 dark:hover:bg-panel-raised',
   outline:
-    'border border-ink-300 bg-transparent text-ink-700 hover:bg-ink-100 active:bg-ink-200 dark:border-ink-700 dark:text-ink-200 dark:hover:bg-ink-800',
+    'rounded-lg border border-ink-300 bg-white text-ink-950 hover:bg-surface-muted active:bg-ink-200 dark:border-panel-border dark:bg-transparent dark:text-ink-100 dark:hover:bg-panel-raised',
   ghost:
-    'text-ink-500 hover:bg-ink-100 hover:text-ink-900 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-50',
+    'rounded-lg text-amazon-link hover:text-amazon-link-hover hover:underline dark:text-amazon-search',
   danger:
-    'bg-red-700 text-white hover:bg-red-800 active:bg-red-900 shadow-sm dark:bg-red-600 dark:hover:bg-red-500',
+    'rounded-lg border border-[#8f1f03] bg-amazon-red text-white shadow-sm hover:bg-[#8f1f03] active:bg-[#7a1a02]',
 };
 
 const SIZES: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-[13px] gap-1.5',
-  md: 'h-10 px-4 text-sm gap-2',
-  lg: 'h-12 px-6 text-[15px] gap-2.5',
-  icon: 'h-10 w-10 p-0',
+  sm: 'h-7 px-2.5 text-[13px] gap-1.5',
+  md: 'h-8 px-3.5 text-[13px] gap-2',
+  lg: 'h-10 px-5 text-[14px] gap-2',
+  icon: 'h-8 w-8 p-0',
 };
 
 const SPINNER_SIZES: Record<ButtonSize, SpinnerSize> = {
@@ -64,12 +68,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={disabled || isLoading}
       aria-busy={isLoading || undefined}
       className={cn(
-        'inline-flex items-center justify-center rounded-md font-medium transition-colors duration-200',
+        'inline-flex items-center justify-center font-medium transition-colors duration-150',
         'disabled:cursor-not-allowed disabled:opacity-50',
         VARIANTS[variant],
         SIZES[size],
         fullWidth && 'w-full',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-light dark:focus-visible:ring-offset-ink-950',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amazon-orange focus-visible:ring-offset-2 focus-visible:ring-offset-surface-light dark:focus-visible:ring-offset-ink-950',
         className,
       )}
       {...props}

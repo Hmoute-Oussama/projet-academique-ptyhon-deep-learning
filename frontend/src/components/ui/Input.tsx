@@ -11,10 +11,10 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 const FIELD_BASE =
-  'w-full rounded-md border bg-white text-ink-900 placeholder:text-ink-400 transition-colors ' +
-  'focus:outline-none focus:ring-1 focus:ring-clay-500 focus:border-clay-500 ' +
-  'disabled:cursor-not-allowed disabled:bg-ink-100 disabled:text-ink-500 ' +
-  'dark:bg-ink-900 dark:text-ink-100 dark:placeholder:text-ink-500';
+  'w-full rounded-md border bg-white text-ink-950 placeholder:text-ink-500 transition-colors ' +
+  'focus:outline-none focus:ring-2 focus:ring-amazon-orange/40 focus:border-amazon-orange ' +
+  'disabled:cursor-not-allowed disabled:bg-ink-200 disabled:text-ink-500 ' +
+  'dark:bg-panel-raised dark:text-ink-100 dark:placeholder:text-ink-400';
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   { label, hint, error, leftIcon, rightSlot, className, containerClassName, id, ...props },
@@ -46,12 +46,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           aria-describedby={describedBy || undefined}
           className={cn(
             FIELD_BASE,
-            'h-10 px-3 text-sm',
-            leftIcon && 'pl-10',
+            'h-9 px-3 text-sm',
+            leftIcon && 'pl-9',
             rightSlot && 'pr-10',
             error
-              ? 'border-red-400 focus:ring-red-500 focus:border-red-500'
-              : 'border-ink-200 dark:border-ink-700',
+              ? 'border-red-500 focus:ring-red-500/40 focus:border-red-500'
+              : 'border-ink-400/80 dark:border-panel-border',
             className,
           )}
           {...props}

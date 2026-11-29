@@ -26,40 +26,44 @@ export function Pagination({ page, pages, total, onPageChange, className }: Pagi
   if (pages <= 1) return null;
   const items = buildPageList(page, pages);
 
+  const arrowClass =
+    'flex h-8 items-center gap-1 rounded-md px-2 text-[13px] font-medium text-amazon-link transition-colors hover:underline disabled:cursor-not-allowed disabled:text-ink-400 disabled:no-underline';
+
   return (
-    <nav
-      aria-label="Pagination"
-      className={cn('flex flex-col items-center justify-between gap-3 sm:flex-row', className)}
-    >
+    <nav aria-label="Pagination" className={cn('flex flex-col items-center gap-2.5', className)}>
       {total !== undefined && (
-        <p className="text-sm text-ink-500 dark:text-ink-400">
+        <p className="text-[13px] text-ink-500">
           {formatNumber(total)} résultat{total > 1 ? 's' : ''} — page {page} sur {pages}
         </p>
       )}
-      <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center justify-center gap-1">
         <button
+          type="button"
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
-          aria-label="Page précédente"
-          className="flex h-8 w-8 items-center justify-center rounded-md border border-ink-200 text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900 disabled:opacity-40 disabled:hover:bg-transparent dark:border-ink-700 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-50"
+          className={arrowClass}
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+          Précédent
         </button>
 
         {items.map((item, index) =>
           item === 'ellipsis' ? (
-            <span key={`e-${index}`} className="px-2 text-sm text-ink-400">…</span>
+            <span key={`e-${index}`} className="px-1.5 text-sm text-ink-500">
+              …
+            </span>
           ) : (
             <button
               key={item}
+              type="button"
               onClick={() => onPageChange(item)}
               aria-label={`Page ${item}`}
               aria-current={item === page ? 'page' : undefined}
               className={cn(
-                'flex h-8 min-w-8 items-center justify-center rounded-md px-2 text-sm font-medium transition-colors',
+                'h-8 min-w-8 rounded-md border px-2 text-[13px] transition-colors',
                 item === page
-                  ? 'bg-ink-900 text-ink-50 dark:bg-ink-50 dark:text-ink-950'
-                  : 'border border-ink-200 text-ink-500 hover:bg-ink-100 hover:text-ink-900 dark:border-ink-700 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-50',
+                  ? 'border-amazon-orange bg-[#fff3e0] font-bold text-ink-950'
+                  : 'border-transparent text-amazon-link hover:border-ink-300 hover:bg-surface-muted',
               )}
             >
               {item}
@@ -68,11 +72,12 @@ export function Pagination({ page, pages, total, onPageChange, className }: Pagi
         )}
 
         <button
+          type="button"
           onClick={() => onPageChange(page + 1)}
           disabled={page >= pages}
-          aria-label="Page suivante"
-          className="flex h-8 w-8 items-center justify-center rounded-md border border-ink-200 text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900 disabled:opacity-40 disabled:hover:bg-transparent dark:border-ink-700 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-50"
+          className={arrowClass}
         >
+          Suivant
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>

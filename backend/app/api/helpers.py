@@ -4,9 +4,30 @@ VisionCart — Fonctions utilitaires pour les blueprints.
 
 from __future__ import annotations
 
-from flask import current_app, request
+from typing import TypeVar
 
-from ..models import Product, ProductImage
+from flask import current_app, request
+from pydantic import BaseModel
+from pydantic import ValidationError as PydanticValidationError
+
+from ..errors import ValidationError
+from ..models import Product
+
+InputModel = TypeVar("InputModel", bound=BaseModel)
+
+
+def validate_input(model: type[InputModel], data: object) -> InputModel:
+    try:
+        return model.model_validate(data)
+    except PydanticValidationError as exc:
+        details = [
+            {
+                "field": ".".join(str(part) for part in error["loc"]),
+                "issue": error["msg"],
+            }
+            for error in exc.errors()
+        ]
+        raise ValidationError("Les données fournies sont invalides.", details) from exc
 
 
 def media_url(relative_path: str | None) -> str:
@@ -15,7 +36,7 @@ def media_url(relative_path: str | None) -> str:
         return ""
     base = request.host_url.rstrip("/")
     prefix = current_app.config.get("MEDIA_URL_PREFIX", "/media")
-    path = relative_path.lstrip("/")
+    path = relative_path.replace("\\", "/").lstrip("/")
     return f"{base}{prefix}/{path}"
 
 
@@ -33,6 +54,7 @@ def product_to_dict(product: Product) -> dict:
         "currency": product.currency,
         "stock": product.stock,
         "rating": product.rating,
+        "is_active": product.is_active,
         "category": {
             "id": product.category.id,
             "slug": product.category.slug,

@@ -4,65 +4,41 @@ VisionCart — Schémas Pydantic v2 pour l'administration.
 
 from __future__ import annotations
 
-import datetime
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, field_serializer
-
-
-class LoginRequestIn(BaseModel):
-    email: str
-    password: str
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
-class AdminUserOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    email: str
-    full_name: str
+class StrictInput(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
 
 
-class LoginResponseOut(BaseModel):
-    access_token: str
-    refresh_token: str
-    token_type: str = "Bearer"
-    expires_in: int
-    user: AdminUserOut
-
-
-class RefreshRequestIn(BaseModel):
-    refresh_token: str
-
-
-class RefreshResponseOut(BaseModel):
-    access_token: str
-    expires_in: int
-
-
-class AdminMeOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    email: str
-    full_name: str
-    last_login_at: datetime.datetime | None
-
-    @field_serializer("last_login_at")
-    def serialize_dt(self, dt: datetime.datetime | None) -> str | None:
-        return dt.strftime("%Y-%m-%dT%H:%M:%SZ") if dt else None
-
-
-class AdminProductPayloadIn(BaseModel):
-    sku: str
-    name: str
-    description: str = ""
-    price: float
-    currency: str = "EUR"
-    stock: int = 0
-    rating: float | None = None
-    category_slug: str
-    brand_slug: str | None = None
+class AdminProductPayloadIn(StrictInput):
+    sku: str = Field(min_length=1, max_length=80)
+    name: str = Field(min_length=1, max_length=255)
+    description: str = Field(default="", max_length=20_000)
+    price: float = Field(gt=0, allow_inf_nan=False)
+    currency: str = Field(pattern=r"^[A-Z]{3}$")
+    stock: int = Field(default=0, ge=0)
+    rating: float | None = Field(default=None, ge=0, le=5, allow_inf_nan=False)
+    category_slug: str = Field(min_length=1, max_length=80)
+    brand_slug: str | None = Field(default=None, max_length=80)
     is_active: bool = True
+
+    @field_validator("sku", "name", "category_slug")
+    @classmethod
+    def strip_required_text(cls, value: str) -> str:
+        return value.strip()
+
+    @field_validator("brand_slug")
+    @classmethod
+    def strip_optional_text(cls, value: str | None) -> str | None:
+        return value.strip() if value else None
+
+
+class ReindexRequestIn(StrictInput):
+    scope: Literal["all", "missing", "stale"] = "all"
+    force: bool = False
 
 
 class AdminIndexInfoOut(BaseModel):
@@ -82,11 +58,6 @@ class AdminStatsOut(BaseModel):
     missing_embeddings: int
     index: AdminIndexInfoOut
     disk: dict[str, int]
-
-
-class ReindexRequestIn(BaseModel):
-    scope: str = "all"  # all | missing | stale
-    force: bool = False
 
 
 class ReindexResponseOut(BaseModel):

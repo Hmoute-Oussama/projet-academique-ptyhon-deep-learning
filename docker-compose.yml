@@ -33,9 +33,6 @@ services:
       APP_ENV: production
       DATABASE_URL: postgresql+psycopg://visioncart:visioncart@db:5432/visioncart
       APP_SECRET_KEY: ${APP_SECRET_KEY:-change-me-in-production}
-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-jwt-secret-too}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@visioncart.local}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin123!}
       CORS_ORIGINS: http://localhost:5173,http://localhost:4173,http://frontend:4173
       EXTRACTOR: ${EXTRACTOR:-resnet50}
       INDEX_BACKEND: ${INDEX_BACKEND:-faiss}

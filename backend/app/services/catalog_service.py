@@ -7,20 +7,12 @@ from __future__ import annotations
 import datetime
 import re
 
-from sqlalchemy import func, or_, select
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy import and_, func, or_, select
+from sqlalchemy.orm import joinedload
 
-from ..extensions import db
 from ..errors import ConflictError, NotFoundError, ValidationError
-from ..models import Brand, Category, Product, ProductImage, ImageEmbedding
-from ..schemas.products import (
-    FacetBucketOut,
-    FacetsOut,
-    PagedProductsOut,
-    PaginationOut,
-    ProductOut,
-    SuggestionsOut,
-)
+from ..extensions import db
+from ..models import Brand, Category, ImageEmbedding, Product, ProductImage
 
 
 def _slugify(text: str) -> str:
@@ -130,11 +122,14 @@ class CatalogService:
         in_stock: bool | None = None,
         sort: str = "relevance",
         include_inactive: bool = False,
+        is_active: bool | None = None,
     ) -> dict:
         per_page = max(1, min(60, per_page))
         page = max(1, page)
 
         base = CatalogService._base_query(include_inactive)
+        if is_active is not None:
+            base = base.where(Product.is_active == is_active)
 
         # Filtres
         if q:
@@ -178,7 +173,7 @@ class CatalogService:
         pages = max(1, (total + per_page - 1) // per_page)
 
         # Facettes
-        facets = CatalogService._build_facets(include_inactive)
+        facets = CatalogService._build_facets(include_inactive, is_active)
 
         return {
             "products": products,
@@ -192,10 +187,13 @@ class CatalogService:
         }
 
     @staticmethod
-    def _build_facets(include_inactive: bool = False) -> dict:
+    def _build_facets(include_inactive: bool = False, is_active: bool | None = None) -> dict:
         from sqlalchemy import func
 
-        active_filter = True if include_inactive else Product.is_active == True  # noqa: E712
+        if is_active is not None:
+            active_filter = Product.is_active == is_active
+        else:
+            active_filter = True if include_inactive else Product.is_active == True  # noqa: E712
 
         cat_counts = db.session.execute(
             select(Category.slug, Category.name, func.count(Product.id))
@@ -285,6 +283,8 @@ class CatalogService:
             brand = db.session.execute(
                 select(Brand).where(Brand.slug == payload["brand_slug"])
             ).scalar_one_or_none()
+            if not brand:
+                raise ValidationError(f"Marque introuvable : {payload['brand_slug']!r}")
 
         product = Product(
             sku=payload["sku"],
@@ -302,6 +302,9 @@ class CatalogService:
         db.session.add(product)
         db.session.flush()  # pour obtenir product.id
 
+        duplicate_hash = db.session.execute(
+            select(ProductImage.id).where(ProductImage.sha256 == image_sha256).limit(1)
+        ).scalar_one_or_none()
         image = ProductImage(
             product_id=product.id,
             path=image_path,
@@ -310,7 +313,7 @@ class CatalogService:
             height=image_height,
             bytes=image_bytes,
             mime=image_mime,
-            sha256=image_sha256,
+            sha256=None if duplicate_hash is not None else image_sha256,
             is_primary=True,
         )
         db.session.add(image)
@@ -319,7 +322,7 @@ class CatalogService:
         return product
 
     @staticmethod
-    def update_product(product_id: int, payload: dict) -> Product:
+    def update_product(product_id: int, payload: dict, commit: bool = True) -> Product:
         product = CatalogService.get_product_by_id(product_id)
 
         if "sku" in payload and payload["sku"] != product.sku:
@@ -358,13 +361,18 @@ class CatalogService:
                 brand = db.session.execute(
                     select(Brand).where(Brand.slug == payload["brand_slug"])
                 ).scalar_one_or_none()
+                if not brand:
+                    raise ValidationError(f"Marque introuvable : {payload['brand_slug']!r}")
                 product.brand = brand
             else:
                 product.brand = None
 
         product.updated_at = datetime.datetime.utcnow()
-        db.session.commit()
-        db.session.refresh(product)
+        if commit:
+            db.session.commit()
+            db.session.refresh(product)
+        else:
+            db.session.flush()
         return product
 
     @staticmethod
@@ -383,6 +391,19 @@ class CatalogService:
 
     @staticmethod
     def get_counts() -> dict:
+        missing_embeddings = db.session.execute(
+            select(func.count(Product.id))
+            .select_from(Product)
+            .outerjoin(
+                ProductImage,
+                and_(
+                    ProductImage.product_id == Product.id,
+                    ProductImage.is_primary.is_(True),
+                ),
+            )
+            .outerjoin(ImageEmbedding, ImageEmbedding.product_image_id == ProductImage.id)
+            .where(Product.is_active.is_(True), ImageEmbedding.id.is_(None))
+        ).scalar_one()
         return {
             "products": db.session.execute(select(func.count(Product.id))).scalar_one(),
             "active_products": db.session.execute(
@@ -394,4 +415,5 @@ class CatalogService:
             "embeddings": db.session.execute(
                 select(func.count(ImageEmbedding.id))
             ).scalar_one(),
+            "missing_embeddings": missing_embeddings,
         }

@@ -109,7 +109,6 @@ site e-com python/
 | `products` | Fiche produit | `id`, `sku` (unique), `slug` (unique), `name`, `description`, `price` (Numeric 10,2), `currency`, `stock`, `rating`, `category_id` FK, `brand_id` FK nullable, `is_active`, `created_at`, `updated_at` |
 | `product_images` | Images d'un produit | `id`, `product_id` FK, `path`, `thumbnail_path`, `width`, `height`, `bytes`, `mime`, `sha256` (unique), `is_primary`, `created_at` |
 | `image_embeddings` | Vecteur CBIR | `id`, `product_image_id` FK unique, `extractor` , `dimension`, `metric`, `vector` (BLOB float32 ou `ARRAY(Float)` en PG), `created_at`, `updated_at` |
-| `admin_users` | Comptes admin | `id`, `email` (unique), `password_hash`, `full_name`, `is_active`, `last_login_at` |
 | `search_logs` | Journal des recherches | `id`, `kind` (image/text/hybrid), `query_text`, `top_k`, `took_ms`, `result_count`, `created_at` |
 
 Contraintes : index sur `products.slug`, `products.category_id`, `product_images.sha256` (déduplication),
@@ -146,8 +145,6 @@ et sous forme `{ items, pagination, facets }` pour les collections paginées.
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | MIME hors liste blanche |
 | 422 | `IMAGE_TOO_SMALL` | dimensions < `UPLOAD_MIN_DIMENSION` |
 | 429 | `RATE_LIMITED` | quota de requêtes dépassé |
-| 401 | `UNAUTHORIZED` | jeton absent/expiré |
-| 403 | `FORBIDDEN` | rôle insuffisant |
 | 503 | `INDEX_UNAVAILABLE` | index vectoriel non construit |
 | 500 | `INTERNAL_ERROR` | erreur inattendue (masquée en production) |
 
@@ -365,25 +362,9 @@ Derniers `search_logs` (télémétrie d'usage). Réponse : `{ "items": [ … ] }
 
 ---
 
-### 5.5 Administration (JWT requis)
+### 5.5 Administration (accès direct)
 
-Toutes les routes `/admin/*` exigent `Authorization: Bearer <access_token>`
-**sauf** `POST /admin/auth/login`.
-
-#### `POST /admin/auth/login`
-```json
-{ "email": "admin@visioncart.local", "password": "Admin123!" }
-→ 200 { "access_token": "…", "refresh_token": "…", "token_type": "Bearer", "expires_in": 3600,
-        "user": { "id": 1, "email": "…", "full_name": "Administrateur" } }
-```
-Erreurs : 401 `UNAUTHORIZED`.
-
-#### `POST /admin/auth/refresh`
-```json
-{ "refresh_token": "…" } → 200 { "access_token": "…", "expires_in": 3600 }
-```
-
-#### `GET /admin/me` → `{ "id", "email", "full_name", "last_login_at" }`
+Les routes `/admin/*` sont publiques et ne nécessitent aucune authentification.
 
 #### `GET /admin/products?page&per_page&q&is_active` → `PagedProducts` (inclut les inactifs).
 
@@ -481,7 +462,7 @@ variables d'environnement ; `app/config.py` expose `DevelopmentConfig`, `Testing
 | Niveau | Cible | Outil |
 |---|---|---|
 | Unitaire | extracteurs, prétraitement, index, scoring, validators | pytest |
-| Intégration API | tous les endpoints, codes d'erreur, pagination, auth | pytest + client Flask |
+| Intégration API | tous les endpoints, codes d'erreur, pagination, administration | pytest + client Flask |
 | Données | intégrité du catalogue, présence des images, embeddings | pytest |
 | Qualité | lint + imports + complexité | ruff |
 

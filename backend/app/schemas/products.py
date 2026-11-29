@@ -57,6 +57,7 @@ class ProductOut(BaseModel):
     currency: str
     stock: int
     rating: float | None
+    is_active: bool
     category: CategoryRefOut | None
     brand: BrandRefOut | None
     image_url: str

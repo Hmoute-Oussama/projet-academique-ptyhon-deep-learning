@@ -11,10 +11,10 @@ const ICONS: Record<ToastVariant, typeof Info> = {
 };
 
 const STYLES: Record<ToastVariant, string> = {
-  success: 'border-emerald-200 bg-white text-emerald-800 dark:border-emerald-900 dark:bg-ink-900 dark:text-emerald-300',
-  error: 'border-red-200 bg-white text-red-800 dark:border-red-900 dark:bg-ink-900 dark:text-red-300',
-  warning: 'border-amber-200 bg-white text-amber-800 dark:border-amber-900 dark:bg-ink-900 dark:text-amber-300',
-  info: 'border-ink-200 bg-white text-ink-800 dark:border-ink-700 dark:bg-ink-900 dark:text-ink-200',
+  success: 'border-emerald-200 bg-white text-emerald-800 dark:border-emerald-900 dark:bg-panel dark:text-emerald-300',
+  error: 'border-red-200 bg-white text-red-800 dark:border-red-900 dark:bg-panel dark:text-red-300',
+  warning: 'border-amber-200 bg-white text-amber-800 dark:border-amber-900 dark:bg-panel dark:text-amber-300',
+  info: 'border-ink-300 bg-white text-ink-950 dark:border-panel-border dark:bg-panel dark:text-ink-100',
 };
 
 const ICON_COLORS: Record<ToastVariant, string> = {
@@ -30,7 +30,7 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: (id: strin
     <div
       role={item.variant === 'error' ? 'alert' : 'status'}
       className={cn(
-        'pointer-events-auto flex w-full items-start gap-3 rounded-xl border p-3.5 shadow-cardHover motion-safe:animate-slide-in-right',
+        'pointer-events-auto flex w-full items-start gap-3 rounded-lg border p-3.5 shadow-card-hover motion-safe:animate-fade-up',
         STYLES[item.variant],
       )}
     >

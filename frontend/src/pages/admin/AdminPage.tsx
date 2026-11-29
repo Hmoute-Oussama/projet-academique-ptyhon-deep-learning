@@ -3,28 +3,22 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Database, Image, Package, RefreshCw, Tag, Users } from 'lucide-react';
 import { getAdminStats, reindexAll } from '@/api/admin';
+import { getErrorMessage } from '@/api/errors';
 import { Container } from '@/components/layout/Container';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { useAuth } from '@/hooks/useAuth';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { useToast } from '@/hooks/useToast';
 import { formatBytes, formatNumber } from '@/lib/formatters';
 
 export default function AdminPage() {
-  const { isAuthenticated, user, logout } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [reindexing, setReindexing] = useState(false);
 
-  if (!isAuthenticated) {
-    navigate('/admin/login', { replace: true });
-    return null;
-  }
-
-  const { data: stats, isLoading, refetch } = useQuery({
+  const { data: stats, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['admin', 'stats'],
     queryFn: getAdminStats,
-    enabled: isAuthenticated,
     refetchInterval: 30_000,
   });
 
@@ -38,8 +32,12 @@ export default function AdminPage() {
         description: `${result.processed} produit(s) en ${result.took_ms.toFixed(0)} ms`,
       });
       refetch();
-    } catch {
-      toast({ variant: 'error', title: 'Échec de la ré-indexation' });
+    } catch (err) {
+      toast({
+        variant: 'error',
+        title: 'Échec de la ré-indexation',
+        description: getErrorMessage(err),
+      });
     } finally {
       setReindexing(false);
     }
@@ -65,7 +63,7 @@ export default function AdminPage() {
               Tableau de bord
             </p>
             <h1 className="font-display text-display font-medium text-ink-900 dark:text-ink-50">
-              Bonjour, {user?.full_name ?? 'Admin'}
+              Administration
             </h1>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -86,9 +84,6 @@ export default function AdminPage() {
             >
               Ré-indexer
             </Button>
-            <Button variant="ghost" size="sm" onClick={logout}>
-              Déconnexion
-            </Button>
           </div>
         </div>
 
@@ -99,6 +94,8 @@ export default function AdminPage() {
               <Skeleton key={i} className="h-24 rounded-lg" />
             ))}
           </div>
+        ) : isError ? (
+          <ErrorState error={error} title="Erreur lors du chargement des statistiques" onRetry={() => refetch()} />
         ) : stats ? (
           <>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">

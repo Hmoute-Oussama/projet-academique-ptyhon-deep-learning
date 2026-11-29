@@ -5,7 +5,6 @@ Usage : flask --app wsgi seed-catalog  (ou python scripts/seed_catalog.py)
 
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 
@@ -192,24 +191,6 @@ def run():
 
         db.session.commit()
         print(f"  {created} produits insérés.")
-
-        # Compte admin
-        from werkzeug.security import generate_password_hash
-        from app.models import AdminUser
-        admin_email = os.environ.get("ADMIN_EMAIL", "admin@visioncart.local")
-        admin_pwd = os.environ.get("ADMIN_PASSWORD", "Admin123!")
-        existing_admin = db.session.execute(
-            select(AdminUser).where(AdminUser.email == admin_email)
-        ).scalar_one_or_none()
-        if not existing_admin:
-            db.session.add(AdminUser(
-                email=admin_email,
-                password_hash=generate_password_hash(admin_pwd),
-                full_name="Administrateur",
-                is_active=True,
-            ))
-            db.session.commit()
-            print(f"  Admin créé : {admin_email}")
 
 
 if __name__ == "__main__":

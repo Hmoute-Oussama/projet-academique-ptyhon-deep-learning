@@ -66,28 +66,28 @@ export function Modal({ open, onClose, title, description, children, footer, siz
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         className={cn(
-          'relative z-10 w-full rounded-t-2xl bg-white shadow-deep sm:rounded-2xl dark:bg-ink-900',
+          'relative z-10 w-full rounded-t-2xl bg-white shadow-deep sm:rounded-xl dark:bg-panel',
           'max-h-[90vh] overflow-y-auto animate-fade-up',
           SIZES[size],
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-ink-100 p-5 dark:border-ink-800">
+        <div className="flex items-start justify-between gap-4 border-b border-ink-200 p-5 dark:border-panel-border">
           <div className="flex flex-col gap-1">
-            <h2 id={titleId} className="font-display text-lg font-medium text-ink-900 dark:text-ink-50">{title}</h2>
-            {description && <p id={descriptionId} className="text-sm text-ink-500 dark:text-ink-400">{description}</p>}
+            <h2 id={titleId} className="text-[18px] font-bold text-ink-950 dark:text-ink-50">{title}</h2>
+            {description && <p id={descriptionId} className="text-[13px] text-ink-500 dark:text-ink-400">{description}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Fermer"
-            className="-mr-1 -mt-1 rounded-md p-1.5 text-ink-400 transition-colors hover:bg-ink-100 hover:text-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay-500 dark:hover:bg-ink-800 dark:hover:text-ink-200"
+            className="-mr-1 -mt-1 rounded-md p-1.5 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amazon-orange dark:hover:bg-panel-raised dark:hover:text-ink-100"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
         {children && <div className="p-5">{children}</div>}
         {footer && (
-          <div className="flex flex-col-reverse gap-2 border-t border-ink-100 p-5 sm:flex-row sm:justify-end dark:border-ink-800">
+          <div className="flex flex-col-reverse gap-2 border-t border-ink-200 p-5 sm:flex-row sm:justify-end dark:border-panel-border">
             {footer}
           </div>
         )}

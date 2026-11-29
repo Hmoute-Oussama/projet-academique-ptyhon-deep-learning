@@ -40,7 +40,9 @@ export interface Product {
   /** URL absolue de l'image principale. */
   image_url: string;
   thumbnail_url: string;
-  is_active?: boolean;
+  is_active: boolean;
+  /** Présent uniquement si l'enregistrement a réussi mais que l'index CBIR a échoué. */
+  indexing_error?: string;
   /** ISO-8601 UTC. */
   created_at: string;
   updated_at: string;
@@ -238,31 +240,8 @@ export interface SearchHistoryResponse {
 }
 
 /* ------------------------------------------------------------------ */
-/* 5.5 — Administration (JWT requis)                                   */
+/* 5.5 — Administration                                                 */
 /* ------------------------------------------------------------------ */
-
-export interface AdminUser {
-  id: number;
-  email: string;
-  full_name: string;
-}
-
-export interface LoginResponse {
-  access_token: string;
-  refresh_token: string;
-  token_type: string;
-  expires_in: number;
-  user: AdminUser;
-}
-
-export interface RefreshResponse {
-  access_token: string;
-  expires_in: number;
-}
-
-export interface AdminMe extends AdminUser {
-  last_login_at: string | null;
-}
 
 export interface AdminProductPayload {
   sku: string;

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 from dotenv import load_dotenv
 
@@ -55,7 +55,7 @@ class BaseConfig:
     SQLALCHEMY_DATABASE_URI: str = _env(
         "DATABASE_URL", "sqlite:///./var/visioncart.db"
     )
-    SQLALCHEMY_ENGINE_OPTIONS: dict = {
+    SQLALCHEMY_ENGINE_OPTIONS: ClassVar[dict] = {
         "pool_pre_ping": True,
         "pool_size": _int("DB_POOL_SIZE", 5),
         "max_overflow": _int("DB_MAX_OVERFLOW", 10),
@@ -101,20 +101,12 @@ class BaseConfig:
     SEARCH_TEXT_WEIGHT: float = _float("SEARCH_TEXT_WEIGHT", 0.3)
     SEARCH_CANDIDATE_POOL: int = _int("SEARCH_CANDIDATE_POOL", 500)
 
-    # JWT
-    JWT_SECRET_KEY: str = _env("JWT_SECRET_KEY", "jwt-secret-change-in-production")
-    JWT_ACCESS_TTL: int = _int("JWT_ACCESS_TTL", 3600)
-    JWT_REFRESH_TTL: int = _int("JWT_REFRESH_TTL", 604800)
-
-    # Admin par défaut
-    ADMIN_EMAIL: str = _env("ADMIN_EMAIL", "admin@visioncart.local")
-    ADMIN_PASSWORD: str = _env("ADMIN_PASSWORD", "Admin123!")
-
     # Rate limiting
     RATE_LIMIT_ENABLED: bool = _bool("RATE_LIMIT_ENABLED", True)
+    RATELIMIT_ENABLED: bool = RATE_LIMIT_ENABLED
     RATELIMIT_DEFAULT: str = _env("RATE_LIMIT_DEFAULT", "200/minute")
     RATELIMIT_SEARCH: str = _env("RATE_LIMIT_SEARCH", "60/minute")
-    RATELIMIT_STORAGE_URI: str = "memory://"
+    RATELIMIT_STORAGE_URI: str = _env("RATELIMIT_STORAGE_URI", "memory://")
     RATELIMIT_HEADERS_ENABLED: bool = True
 
     # App info
@@ -131,14 +123,14 @@ class DevelopmentConfig(BaseConfig):
     DEBUG: bool = True
     SQLALCHEMY_ECHO: bool = _bool("DB_ECHO", False)
     # SQLite n'a pas de pool — on vide les options de pool
-    SQLALCHEMY_ENGINE_OPTIONS: dict = {"pool_pre_ping": True}
+    SQLALCHEMY_ENGINE_OPTIONS: ClassVar[dict] = {"pool_pre_ping": True}
 
 
 class TestingConfig(BaseConfig):
     TESTING: bool = True
     DEBUG: bool = True
     SQLALCHEMY_DATABASE_URI: str = "sqlite:///:memory:"
-    SQLALCHEMY_ENGINE_OPTIONS: dict = {}
+    SQLALCHEMY_ENGINE_OPTIONS: ClassVar[dict] = {}
     WARMUP_ON_START: bool = False
     INDEX_AUTOLOAD: bool = False
     RATE_LIMIT_ENABLED: bool = False

@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ChevronRight } from 'lucide-react';
 import { Container } from '@/components/layout/Container';
 import { ProductCard } from '@/components/catalog/ProductCard';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { getQueryImage } from '@/lib/queryImageStore';
+import { getSearchResult } from '@/lib/searchResultStore';
 import { formatDuration } from '@/lib/formatters';
 import type { SearchResponse } from '@/types/api';
 
@@ -13,7 +14,7 @@ export default function SearchResultsPage() {
   const { state } = useLocation();
   const navigate = useNavigate();
 
-  const result: SearchResponse | undefined = state?.result;
+  const result: SearchResponse | undefined = state?.result ?? getSearchResult() ?? undefined;
   const queryImageUrl = getQueryImage();
 
   useEffect(() => {
@@ -25,67 +26,89 @@ export default function SearchResultsPage() {
   if (!result) return null;
 
   return (
-    <div className="py-12">
-      <Container>
-        {/* Back */}
-        <button
-          onClick={() => navigate('/recherche')}
-          className="mb-8 inline-flex items-center gap-1.5 text-sm font-medium text-ink-400 transition-colors hover:text-ink-900 dark:hover:text-ink-50"
+    <div className="min-h-screen bg-white pb-12 dark:bg-ink-950">
+      <Container className="pt-3">
+        {/* Fil d'Ariane */}
+        <nav
+          aria-label="Fil d'Ariane"
+          className="flex flex-wrap items-center gap-1 text-[12px] text-ink-500 dark:text-ink-400"
         >
-          <ArrowLeft className="h-4 w-4" />
-          Nouvelle recherche
-        </button>
+          <Link to="/" className="text-amazon-link hover:text-amazon-link-hover hover:underline">
+            Accueil
+          </Link>
+          <ChevronRight className="h-3 w-3" aria-hidden="true" />
+          <button
+            type="button"
+            onClick={() => navigate('/recherche')}
+            className="text-amazon-link hover:text-amazon-link-hover hover:underline"
+          >
+            Recherche par image
+          </button>
+          <ChevronRight className="h-3 w-3" aria-hidden="true" />
+          <span className="text-ink-950 dark:text-ink-100">Résultats</span>
+        </nav>
 
-        {/* Query panel */}
-        <div className="mb-10 flex flex-col gap-5 border-b border-ink-200/60 pb-8 sm:flex-row dark:border-ink-800/60">
+        {/* Bandeau de requête */}
+        <div className="mt-3 flex flex-col gap-4 border-b border-ink-200 pb-4 dark:border-panel-border sm:flex-row sm:items-center">
           {queryImageUrl && (
             <div className="flex-shrink-0">
               <img
                 src={queryImageUrl}
                 alt="Image requête"
-                className="h-28 w-28 rounded-lg border border-ink-200 object-cover dark:border-ink-800"
+                className="h-24 w-24 rounded-[4px] border border-amazon-border bg-white object-contain p-1 dark:border-panel-border"
               />
             </div>
           )}
-          <div className="flex flex-col justify-center gap-2">
-            <h1 className="font-display text-2xl font-medium text-ink-900 dark:text-ink-50">
+          <div>
+            <h1 className="text-[24px] font-bold leading-tight text-ink-950 dark:text-ink-50">
               Résultats de recherche
             </h1>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-ink-400">
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-500 dark:text-ink-400">
+              <span>
+                {result.returned} sur {result.candidates} candidats
+              </span>
+              <span aria-hidden="true">·</span>
               <span>{formatDuration(result.took_ms)}</span>
-              <span>·</span>
-              <span>{result.returned} sur {result.candidates} candidats</span>
-              <span>·</span>
-              <span className="text-ink-500 dark:text-ink-300">{result.engine.extractor}</span>
+              <span aria-hidden="true">·</span>
+              <span className="text-ink-700 dark:text-ink-200">{result.engine.extractor}</span>
               {result.query.text && (
                 <>
-                  <span>·</span>
+                  <span aria-hidden="true">·</span>
                   <span className="italic">« {result.query.text} »</span>
                 </>
               )}
-            </div>
+            </p>
+            <button
+              type="button"
+              onClick={() => navigate('/recherche')}
+              className="mt-1 text-[13px] text-amazon-link hover:text-amazon-link-hover hover:underline"
+            >
+              Lancer une nouvelle recherche
+            </button>
           </div>
         </div>
 
-        {/* Results */}
+        {/* Résultats */}
         {result.results.length === 0 ? (
-          <EmptyState
-            title="Aucun résultat trouvé"
-            description={result.message ?? "Aucun article suffisamment proche n'a été trouvé dans le catalogue."}
-            action={
-              <Button variant="outline" size="sm" onClick={() => navigate('/recherche')}>
-                Nouvelle recherche
-              </Button>
-            }
-          />
+          <div className="mt-8">
+            <EmptyState
+              title="Aucun résultat trouvé"
+              description={result.message ?? "Aucun article suffisamment proche n'a été trouvé dans le catalogue."}
+              action={
+                <Button variant="secondary" size="sm" onClick={() => navigate('/recherche')}>
+                  Nouvelle recherche
+                </Button>
+              }
+            />
+          </div>
         ) : (
           <>
             {result.message && (
-              <div className="mb-6 border-l-2 border-clay-400 bg-clay-50/50 px-4 py-3 text-sm text-clay-700 dark:bg-clay-950/20 dark:text-clay-300">
+              <div className="mt-5 rounded-[4px] border border-[#f2cc8f] bg-[#fff8e5] px-4 py-3 text-[13px] text-[#7a4600] dark:border-clay-800 dark:bg-clay-950/40 dark:text-amazon-search">
                 {result.message}
               </div>
             )}
-            <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
+            <div className="mt-6 grid grid-cols-2 gap-5 sm:grid-cols-3 xl:grid-cols-4">
               {result.results.map((item) => (
                 <ProductCard
                   key={item.product.id}

@@ -2,16 +2,17 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Upload } from 'lucide-react';
-import { getProduct } from '@/api/products';
 import { getCategories, getBrands } from '@/api/meta';
-import { createAdminProduct, updateAdminProduct } from '@/api/admin';
+import { createAdminProduct, getAdminProduct, updateAdminProduct } from '@/api/admin';
+import { getErrorMessage } from '@/api/errors';
 import { Container } from '@/components/layout/Container';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
 import { SmartImage } from '@/components/ui/SmartImage';
-import { useAuth } from '@/hooks/useAuth';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { useToast } from '@/hooks/useToast';
 import type { AdminProductPayload } from '@/types/api';
 
@@ -34,20 +35,24 @@ export default function AdminProductFormPage() {
   const { id } = useParams<{ id?: string }>();
   const isEdit = !!id;
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
   const [form, setForm] = useState<FormData>(DEFAULT_FORM);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
+  const [imageError, setImageError] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Partial<Record<keyof FormData | 'image', string>>>({});
+
+  useEffect(() => () => {
+    if (imagePreview?.startsWith('blob:')) URL.revokeObjectURL(imagePreview);
+  }, [imagePreview]);
 
   // Chargement du produit existant en mode édition
-  const { data: existingProduct } = useQuery({
+  const { data: existingProduct, isPending, isError, error, refetch } = useQuery({
     queryKey: ['product-edit', id],
-    queryFn: () => getProduct(id!),
-    enabled: isEdit && isAuthenticated,
+    queryFn: () => getAdminProduct(Number(id)),
+    enabled: isEdit,
   });
 
   // Remplir le formulaire quand le produit est chargé
@@ -57,10 +62,10 @@ export default function AdminProductFormPage() {
       sku: existingProduct.sku,
       name: existingProduct.name,
       description: existingProduct.description,
-      price: existingProduct.price,
+      price: Number(existingProduct.price.toFixed(2)),
       currency: existingProduct.currency,
       stock: existingProduct.stock,
-      rating: existingProduct.rating !== null ? String(existingProduct.rating) : '',
+      rating: existingProduct.rating !== null ? existingProduct.rating.toFixed(2) : '',
       category_slug: existingProduct.category?.slug ?? '',
       brand_slug: existingProduct.brand?.slug ?? null,
       is_active: existingProduct.is_active ?? true,
@@ -89,40 +94,66 @@ export default function AdminProductFormPage() {
       return createAdminProduct(payload, imageFile);
     },
     onSuccess: (product) => {
-      toast({
-        variant: 'success',
-        title: isEdit ? 'Produit mis à jour' : 'Produit créé',
-        description: product.name,
-      });
+      if (product.indexing_error) {
+        toast({
+          variant: 'warning',
+          title: isEdit ? 'Produit mis à jour' : 'Produit créé',
+          description: product.indexing_error,
+        });
+      } else {
+        toast({
+          variant: 'success',
+          title: isEdit ? 'Produit mis à jour' : 'Produit créé',
+          description: product.name,
+        });
+      }
       queryClient.invalidateQueries({ queryKey: ['admin', 'products'] });
+      queryClient.invalidateQueries({ queryKey: ['catalog'] });
+      queryClient.invalidateQueries({ queryKey: ['product'] });
+      queryClient.invalidateQueries({ queryKey: ['categories'] });
+      queryClient.invalidateQueries({ queryKey: ['brands'] });
       navigate('/admin/produits');
     },
-    onError: (err: Error) => {
-      toast({ variant: 'error', title: 'Erreur', description: err.message });
+    onError: (err) => {
+      toast({ variant: 'error', title: 'Erreur', description: getErrorMessage(err) });
     },
   });
-
-  if (!isAuthenticated) {
-    navigate('/admin/login', { replace: true });
-    return null;
-  }
 
   const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setImageError('Format accepté : JPEG, PNG ou WebP.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setImageError('L’image ne doit pas dépasser 5 Mo.');
+      return;
+    }
     setImageFile(file);
+    setImageError(null);
     const url = URL.createObjectURL(file);
     setImagePreview(url);
+    e.target.value = '';
   };
 
   const validate = (): boolean => {
     const errs: typeof errors = {};
+    const price = Number(form.price);
+    const stock = Number(form.stock);
+    const rating = form.rating === '' ? null : Number(form.rating);
+
     if (!form.sku.trim()) errs.sku = 'SKU requis';
     if (!form.name.trim()) errs.name = 'Nom requis';
-    if (form.price <= 0) errs.price = 'Prix doit être positif';
+    if (!Number.isFinite(price) || price <= 0) errs.price = 'Prix strictement positif requis';
+    if (!Number.isInteger(stock) || stock < 0) errs.stock = 'Stock entier positif ou nul requis';
     if (!form.category_slug) errs.category_slug = 'Catégorie requise';
-    if (!isEdit && !imageFile) errs.sku = 'Image requise à la création'; // signal visuel
+    if (rating !== null && (!Number.isFinite(rating) || rating < 0 || rating > 5)) {
+      errs.rating = 'La note doit être comprise entre 0 et 5';
+    }
+    if (!isEdit && !imageFile) errs.image = 'Image requise à la création';
     setErrors(errs);
+    setImageError(errs.image ?? null);
     return Object.keys(errs).length === 0;
   };
 
@@ -145,6 +176,22 @@ export default function AdminProductFormPage() {
       setForm((prev) => ({ ...prev, [key]: e.target.value })),
     error: errors[key],
   });
+
+  if (isEdit && isPending) {
+    return (
+      <Container className="max-w-2xl py-8">
+        <Skeleton className="mb-6 h-8 w-64" />
+        <Skeleton className="h-96 rounded-xl" />
+      </Container>
+    );
+  }
+  if (isEdit && isError) {
+    return (
+      <Container className="max-w-2xl py-8">
+        <ErrorState error={error} title="Impossible de charger le produit" onRetry={() => refetch()} />
+      </Container>
+    );
+  }
 
   return (
     <div className="py-8">
@@ -189,6 +236,7 @@ export default function AdminProductFormPage() {
                     onChange={handleImageChange}
                   />
                 </label>
+                {imageError && <p className="mt-1 text-xs text-red-500">{imageError}</p>}
                 <p className="mt-1 text-xs text-ink-400">Max 5 Mo — min 64×64 px</p>
               </div>
             </div>
@@ -232,7 +280,7 @@ export default function AdminProductFormPage() {
               <Input
                 label="Prix *"
                 type="number"
-                min={0}
+                min="0.01"
                 step="0.01"
                 placeholder="0.00"
                 {...field('price')}
@@ -263,7 +311,7 @@ export default function AdminProductFormPage() {
                 type="number"
                 min={0}
                 max={5}
-                step="0.1"
+                step="0.01"
                 placeholder="—"
                 {...field('rating')}
               />

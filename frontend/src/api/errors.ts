@@ -42,8 +42,8 @@ export const ERROR_MESSAGES: Record<string, string> = {
   UNSUPPORTED_MEDIA_TYPE: "Ce type de fichier n'est pas accepté.",
   IMAGE_TOO_SMALL: "L'image est trop petite : ses dimensions minimales ne sont pas atteintes.",
   RATE_LIMITED: 'Trop de requêtes : veuillez patienter quelques instants.',
-  UNAUTHORIZED: 'Votre session a expiré, veuillez vous reconnecter.',
-  FORBIDDEN: "Vous n'avez pas les droits nécessaires pour cette action.",
+  UNAUTHORIZED: "La requête n'est pas autorisée.",
+  FORBIDDEN: "Cette action n'est pas autorisée.",
   INDEX_UNAVAILABLE:
     "L'index de recherche n'est pas disponible. Veuillez réessayer dans un instant.",
   INTERNAL_ERROR: 'Une erreur interne est survenue côté serveur.',
@@ -51,10 +51,11 @@ export const ERROR_MESSAGES: Record<string, string> = {
   UNKNOWN_ERROR: 'Une erreur inattendue est survenue.',
 };
 
-/** Message lisible pour une `ApiError` (code connu prioritaire, sinon message serveur). */
+/** Message lisible pour une `ApiError` (message serveur prioritaire, sauf erreur interne). */
 export function getErrorMessage(error: unknown): string {
   const apiError = toApiError(error);
-  return ERROR_MESSAGES[apiError.code] ?? apiError.message ?? ERROR_MESSAGES.UNKNOWN_ERROR;
+  if (apiError.code === 'INTERNAL_ERROR') return ERROR_MESSAGES.INTERNAL_ERROR;
+  return apiError.message || ERROR_MESSAGES[apiError.code] || ERROR_MESSAGES.UNKNOWN_ERROR;
 }
 
 /** Convertit n'importe quelle valeur levée en `ApiError`. */

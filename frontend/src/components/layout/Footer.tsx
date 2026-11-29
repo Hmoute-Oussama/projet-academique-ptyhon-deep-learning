@@ -1,80 +1,101 @@
 import { Link } from 'react-router-dom';
+import { Camera, ChevronRight } from 'lucide-react';
 import { APP_NAME } from '@/lib/constants';
-import { useMeta } from '@/hooks/useMeta';
 import { Container } from './Container';
 import { Logo } from './Logo';
 
 const FOOTER_LINKS = [
-  { to: '/', label: 'Accueil' },
-  { to: '/catalogue', label: 'Catalogue' },
-  { to: '/recherche', label: 'Recherche par image' },
-  { to: '/admin', label: 'Administration' },
+  {
+    title: 'VisionCart',
+    links: [
+      { label: "Accueil", to: '/' },
+      { label: 'Tout le catalogue', to: '/catalogue' },
+      { label: 'Les mieux notés', to: '/catalogue?sort=rating' },
+      { label: 'Nouveautés', to: '/catalogue?sort=newest' },
+    ],
+  },
+  {
+    title: 'Rechercher',
+    links: [
+      { label: 'Recherche par image', to: '/recherche' },
+      { label: 'Les mieux notés', to: '/catalogue?sort=rating' },
+      { label: 'Prix croissants', to: '/catalogue?sort=price_asc' },
+      { label: 'Prix décroissants', to: '/catalogue?sort=price_desc' },
+    ],
+  },
 ];
 
 export function Footer() {
-  const { data: meta } = useMeta();
   const year = new Date().getFullYear();
+  const footerLinks = [
+    ...FOOTER_LINKS,
+    {
+      title: 'Administration',
+      links: [
+        { label: 'Tableau de bord', to: '/admin' },
+        { label: 'Gérer les produits', to: '/admin/produits' },
+      ],
+    },
+  ];
 
   return (
-    <footer className="mt-20 border-t border-ink-200/60 bg-surface-muted dark:border-ink-800/60 dark:bg-ink-950">
-      <Container className="grid gap-12 py-14 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
-        <div className="flex flex-col gap-3">
-          <Logo />
-          <p className="max-w-xs text-sm leading-relaxed text-ink-500 dark:text-ink-400">
-            Recherchez un article par l'image. Moteur CBIR pour l'e-commerce, propulsé par ResNet50.
-          </p>
-        </div>
+    <footer className="mt-10">
+      <button
+        type="button"
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        className="block w-full bg-amazon-slate-hover py-3.5 text-center text-[13px] text-white transition-colors hover:bg-amazon-slate-light"
+      >
+        Retour en haut
+      </button>
 
-        <nav aria-label="Navigation de pied de page" className="flex flex-col gap-2.5">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-400">Navigation</h2>
-          {FOOTER_LINKS.map((link) => (
-            <Link
-              key={link.to}
-              to={link.to}
-              className="text-sm text-ink-500 transition-colors hover:text-clay-600 dark:text-ink-400 dark:hover:text-clay-400"
-            >
-              {link.label}
+      <div className="bg-amazon-slate text-white">
+        <Container className="grid grid-cols-2 gap-x-8 gap-y-8 py-10 sm:grid-cols-3 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+          <div className="col-span-2 sm:col-span-3 lg:col-span-1">
+            <Link to="/" aria-label="VisionCart — retour à l'accueil" className="inline-block">
+              <Logo />
             </Link>
+            <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-[#ddd]">
+              Trouvez l'article qui vous ressemble grâce à la recherche visuelle et explorez
+              l'ensemble du catalogue.
+            </p>
+            <Link
+              to="/recherche"
+              className="mt-4 inline-flex items-center gap-1.5 text-[13px] text-white hover:underline"
+            >
+              <Camera className="h-4 w-4 text-amazon-search" aria-hidden="true" />
+              Essayer la recherche par image
+            </Link>
+          </div>
+
+          {footerLinks.map((group) => (
+            <nav key={group.title} aria-label={group.title}>
+              <h2 className="mb-3 text-[16px] font-bold text-white">{group.title}</h2>
+              <ul className="space-y-2">
+                {group.links.map((link) => (
+                  <li key={link.label}>
+                    <Link
+                      to={link.to}
+                      className="group inline-flex items-center gap-1 text-[13px] text-[#ddd] hover:underline"
+                    >
+                      {link.label}
+                      <ChevronRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           ))}
-        </nav>
+        </Container>
+      </div>
 
-        <div className="flex flex-col gap-2.5">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-400">Moteur</h2>
-          {meta ? (
-            <dl className="flex flex-col gap-1.5 text-sm">
-              <div className="flex justify-between gap-4">
-                <dt className="text-ink-400">Extracteur</dt>
-                <dd className="font-mono font-medium text-ink-600 dark:text-ink-300">{meta.engine.extractor}</dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-ink-400">Dimensions</dt>
-                <dd className="font-mono font-medium text-ink-600 dark:text-ink-300">{meta.engine.embedding_dim}d</dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-ink-400">Catalogue</dt>
-                <dd className="font-mono font-medium text-ink-600 dark:text-ink-300">{meta.catalog.products} articles</dd>
-              </div>
-            </dl>
-          ) : (
-            <p className="text-sm text-ink-400">Indisponible</p>
-          )}
-        </div>
-
-        <div className="flex flex-col gap-2.5">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-400">Projet</h2>
-          <p className="text-sm text-ink-500 dark:text-ink-400">
-            Mini-projet Python pour les sciences de données.
-          </p>
-          <span className="font-mono text-xs text-ink-400">
-            v{meta?.version ?? '1.0.0'}
-          </span>
-        </div>
-      </Container>
-
-      <div className="border-t border-ink-200/60 dark:border-ink-800/60">
-        <Container className="flex flex-col items-center justify-between gap-2 py-5 text-xs text-ink-400 sm:flex-row">
-          <p>© {year} {APP_NAME}</p>
-          <p>Conçu avec React, Flask & ResNet50</p>
+      <div className="bg-amazon-navy py-7 text-center text-[11px] text-[#ddd]">
+        <Container>
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <Link to="/catalogue" className="hover:text-white hover:underline">Catalogue</Link>
+            <Link to="/recherche" className="hover:text-white hover:underline">Recherche par image</Link>
+            <Link to="/admin" className="hover:text-white hover:underline">Administration</Link>
+          </div>
+          <p className="mt-4">© {year} {APP_NAME}. Tous droits réservés.</p>
         </Container>
       </div>
     </footer>

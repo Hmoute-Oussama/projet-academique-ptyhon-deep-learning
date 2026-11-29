@@ -4,9 +4,18 @@ VisionCart — Schémas Pydantic v2 pour les réponses de recherche.
 
 from __future__ import annotations
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 from .products import PagedProductsOut, ProductOut
+
+
+class TextSearchRequestIn(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    q: str = Field(min_length=1, max_length=200)
+    page: int = Field(default=1, ge=1)
+    per_page: int = Field(default=12, ge=1, le=60)
+    category: str | None = Field(default=None, max_length=80)
 
 
 class EngineInfoOut(BaseModel):

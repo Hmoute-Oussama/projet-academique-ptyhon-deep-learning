@@ -82,24 +82,24 @@ export function ImageDropzone({
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         className={cn(
-          'group flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed text-center transition-colors',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay-500 focus-visible:ring-offset-2',
+          'group flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed text-center transition-colors',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amazon-orange focus-visible:ring-offset-2',
           compact ? 'px-4 py-5' : 'px-6 py-10',
           isDragging
-            ? 'border-clay-500 bg-clay-50 dark:bg-clay-950/30'
-            : 'border-ink-300 bg-surface-muted hover:border-clay-400 hover:bg-clay-50/60 dark:border-ink-700 dark:bg-ink-900/40 dark:hover:border-clay-500',
+            ? 'border-amazon-orange bg-[#fff8e5] dark:bg-clay-950/30'
+            : 'border-ink-300 bg-surface-muted hover:border-amazon-orange hover:bg-[#fffdf5] dark:border-panel-border dark:bg-panel-raised dark:hover:border-amazon-orange',
           disabled && 'cursor-not-allowed opacity-60',
         )}
       >
         {compact ? (
-          <ImagePlus className="h-6 w-6 text-clay-600 dark:text-clay-400" aria-hidden="true" />
+          <ImagePlus className="h-6 w-6 text-amazon-orange" aria-hidden="true" />
         ) : (
-          <UploadCloud className="h-9 w-9 text-clay-600 dark:text-clay-400" aria-hidden="true" />
+          <UploadCloud className="h-9 w-9 text-amazon-orange" aria-hidden="true" />
         )}
-        <span className="text-sm font-semibold text-ink-800 dark:text-ink-100">
+        <span className="text-[14px] font-bold text-ink-950 dark:text-ink-50">
           {label ?? 'Importer une image'}
         </span>
-        <span id={describedById} className="max-w-xs text-xs text-ink-500 dark:text-ink-400">
+        <span id={describedById} className="max-w-xs text-[12px] text-ink-500 dark:text-ink-400">
           {hint ?? 'Glissez-déposez un fichier ici, ou cliquez pour parcourir. JPEG, PNG, WebP ou BMP.'}
         </span>
       </div>

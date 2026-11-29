@@ -20,14 +20,16 @@ export interface CatalogFilters {
 const VALID_SORTS: ProductSort[] = ['relevance', 'price_asc', 'price_desc', 'newest', 'rating'];
 
 function parseIntOr(value: string | null, fallback: number): number {
-  const parsed = Number.parseInt(value ?? '', 10);
-  return Number.isFinite(parsed) ? parsed : fallback;
+  if (!value || !/^\d+$/.test(value)) return fallback;
+  const parsed = Number(value);
+  return Number.isSafeInteger(parsed) ? parsed : fallback;
 }
 
 function parseFloatOrNull(value: string | null): number | null {
   if (value === null || value === '') return null;
-  const parsed = Number.parseFloat(value);
-  return Number.isFinite(parsed) ? parsed : null;
+  if (!/^-?(?:\d+\.?\d*|\.\d+)$/.test(value)) return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
 }
 
 export function parseCatalogFilters(params: URLSearchParams): CatalogFilters {
@@ -35,8 +37,8 @@ export function parseCatalogFilters(params: URLSearchParams): CatalogFilters {
   const perPage = parseIntOr(params.get('per_page'), CATALOG_PER_PAGE);
   return {
     q: params.get('q') ?? '',
-    categories: params.getAll('category'),
-    brands: params.getAll('brand'),
+    categories: [...new Set(params.getAll('category'))],
+    brands: [...new Set(params.getAll('brand'))],
     minPrice: parseFloatOrNull(params.get('min_price')),
     maxPrice: parseFloatOrNull(params.get('max_price')),
     inStock: params.get('in_stock') === 'true',
