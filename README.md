@@ -345,21 +345,97 @@ flowchart LR
 
 > Les routes `/admin/*` et `/search/history` sont volontairement publiques dans cette version : aucun JWT ni garde d'authentification n'est présent.
 
-### Pipeline CBIR
+### Pipeline CBIR — recherche par image
 
-```
-Image requête (multipart/form-data)
-   ├─ 1. Validation du fichier et des paramètres bornés
-   ├─ 2. Décodage Pillow et conversion RGB
-   ├─ 3. Extraction CLIP ViT-B/32 avec TTA ×4
-   │     (original, flip horizontal, deux crops décalés)
-   ├─ 4. Moyenne des vecteurs puis normalisation L2 → float32[512]
-   ├─ 5. Recherche exacte FAISS IndexFlatIP ou NumPy @
-   │     (inner product = similarité cosinus, candidate pool = 500)
-   ├─ 6. Hydration SQL des produits et filtrage des produits actifs
-   ├─ 7. Filtrage catégorie et score hybride optionnel
-   │     (0.7 × visuel + 0.3 × texte)
-   └─ 8. Seuil min_score, top_k ≤ 60 et télémétrie SearchLog
+Le catalogue est indexé hors ligne. Chaque requête réutilise le même extracteur et le même index vectoriel pour produire un classement de similarité.
+
+```mermaid
+flowchart LR
+    subgraph I["1 · Indexation du catalogue — hors ligne"]
+        direction TB
+        SRC[("ProductImage<br/>image primaire")]
+        INGEST["IngestService<br/>lecture image + persistance"]
+        EXTRACT1["CLIP ViT-B/32<br/>TTA ×4 · moyenne · L2"]
+        EMBED[("ImageEmbedding<br/>LargeBinary · float32[512]")]
+        BUILD["VectorIndex.build<br/>matrice N×D + image_ids"]
+        FILES[("data/index<br/>vectors.index.npy<br/>vectors.meta")]
+
+        SRC --> INGEST --> EXTRACT1 --> EMBED --> BUILD --> FILES
+    end
+
+    subgraph Q["2 · Requête et validation"]
+        direction TB
+        INPUT["Image requête"]
+        CLIENT["useImageSearch<br/>MIME · taille · dimensions"]
+        API["POST /search/image<br/>multipart/form-data<br/>top_k · min_score · catégorie · q"]
+
+        INPUT --> CLIENT --> API
+    end
+
+    subgraph E["3 · Embedding requête"]
+        direction TB
+        RGB["SearchService<br/>Pillow : décodage + conversion RGB"]
+        EXTRACT2["CLIP ViT-B/32<br/>TTA ×4 : original + flip + 2 crops"]
+        NORM["Moyenne + normalisation L2<br/>float32[512]"]
+
+        API --> RGB --> EXTRACT2 --> NORM
+    end
+
+    subgraph V["4 · Recherche vectorielle"]
+        direction TB
+        SEARCH["VectorIndex.search<br/>FAISS IndexFlatIP<br/>fallback NumPy @"]
+        CAND["Candidats<br/>max(500, top_k × 10)<br/>inner product = cosine"]
+
+        NORM --> SEARCH --> CAND
+        FILES -.->|"load"| SEARCH
+    end
+
+    subgraph R["5 · Hydratation, filtrage et ranking"]
+        direction TB
+        SQL["Hydration SQLAlchemy<br/>ProductImage → Product<br/>catégorie · marque · images"]
+        ACTIVE["Produits actifs<br/>+ filtre catégorie"]
+        TEXT["q optionnel<br/>score texte par présence de tokens"]
+        BLEND["Score hybride<br/>0.7 × visuel + 0.3 × texte"]
+        THRESH["Seuil min_score 0.15 par défaut<br/>tri décroissant<br/>top_k 24 par défaut · max 60"]
+
+        CAND --> SQL --> ACTIVE --> BLEND --> THRESH
+        TEXT --> BLEND
+    end
+
+    subgraph O["6 · Réponse et télémétrie"]
+        direction TB
+        JSON["JSON<br/>results · scores · produits<br/>engine · took_ms · candidates"]
+        LOG[("SearchLog<br/>kind · query · top_k<br/>took_ms · result_count")]
+
+        THRESH --> JSON
+        THRESH --> LOG
+    end
+
+    class INPUT,CLIENT,API input;
+    class RGB,EXTRACT2,NORM model;
+    class INGEST,BUILD service;
+    class EXTRACT1 model;
+    class SEARCH,CAND vector;
+    class SQL,ACTIVE,TEXT,BLEND,THRESH ranking;
+    class JSON output;
+    class SRC,EMBED,FILES,LOG storage;
+
+    classDef input fill:#172554,stroke:#3b82f6,color:#dbeafe,stroke-width:2px;
+    classDef model fill:#3b0764,stroke:#c084fc,color:#f3e8ff,stroke-width:2px;
+    classDef service fill:#164e63,stroke:#22d3ee,color:#cffafe,stroke-width:2px;
+    classDef vector fill:#312e81,stroke:#818cf8,color:#e0e7ff,stroke-width:2px;
+    classDef ranking fill:#082f49,stroke:#2dd4bf,color:#ccfbf1,stroke-width:2px;
+    classDef output fill:#14532d,stroke:#4ade80,color:#dcfce7,stroke-width:2px;
+    classDef storage fill:#4c1d95,stroke:#a78bfa,color:#ede9fe,stroke-width:2px;
+
+    style I fill:#11112b,stroke:#4f46e5,color:#e0e7ff,stroke-width:2px;
+    style Q fill:#0b1220,stroke:#1d4ed8,color:#dbeafe,stroke-width:2px;
+    style E fill:#2e1065,stroke:#9333ea,color:#f3e8ff,stroke-width:2px;
+    style V fill:#11112b,stroke:#4f46e5,color:#e0e7ff,stroke-width:2px;
+    style R fill:#082f49,stroke:#0891b2,color:#cffafe,stroke-width:2px;
+    style O fill:#14532d,stroke:#22c55e,color:#dcfce7,stroke-width:2px;
+
+    linkStyle default stroke:#8a8fa3,stroke-width:2px,stroke-dasharray:9 5,stroke-dashoffset:900,animation:dash 25s linear infinite;
 ```
 
 ### Extracteurs disponibles
